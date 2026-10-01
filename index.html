@@ -201,6 +201,8 @@ tbody tr.scadenza-parziale:hover td{background:#FFF1D5}
 .badge.non-più-cliente{background:#E4E4E4;color:#444;text-decoration:line-through;text-decoration-thickness:1px}
 .badge.perso-a-concorrenza{background:#FBEAEA;color:#8A2E2E;text-decoration:line-through;text-decoration-thickness:1px}
 .badge.sospeso{background:#FEF3E2;color:#8A5A00}
+.badge.mista{background:#FFF3CD;color:#7A4A00;border:1px solid #F1CC63}
+.badge.pod-cessata{background:#EDEDED;color:#666;font-size:9px;padding:1px 6px;border-radius:8px;font-weight:700}
 .btn-mod{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer;color:#887860;font-family:inherit}
 .btn-mod:hover{background:var(--surface2)}
 .empty{text-align:center;padding:2.5rem;color:#B0A890;font-size:13px}
@@ -517,6 +519,11 @@ tbody tr.scadenza-parziale:hover td{background:#FFF1D5}
         </div>
         <input type="hidden" id="tk_canale">
       </div>
+      <div class="form-group full" id="tk_mail_wrap" style="display:none">
+        <label>📧 Mail da cui è stata inviata</label>
+        <input id="tk_mail_invio" type="text" list="tk_mail_list" placeholder="Es. nome@dominio.it (indirizzo usato per inviare la richiesta)">
+        <datalist id="tk_mail_list"></datalist>
+      </div>
     </div>
   </div>
 
@@ -622,6 +629,9 @@ tbody tr.scadenza-parziale:hover td{background:#FFF1D5}
           <option value="Carmen">Carmen</option>
           <option value="Emanuele">Emanuele</option>
         </select>
+      </div>
+      <div class="form-group full" id="tk_dettagli_wrap" style="display:none">
+        <div id="tk_dettagli_box"></div>
       </div>
       <div class="form-group full">
         <label>Descrizione / Note</label>
@@ -773,15 +783,15 @@ tbody tr.scadenza-parziale:hover td{background:#FFF1D5}
   <div class="table-wrap">
     <table style="table-layout:fixed">
       <thead><tr>
-        <th style="width:130px">Cliente</th>
-        <th style="width:70px">Servizio</th>
-        <th style="width:90px">Fornitore att.</th>
-        <th style="width:115px">Stato</th>
-        <th style="width:80px">Data contatto</th>
-        <th style="width:110px">Appuntamento</th>
-        <th style="width:60px">Canale</th>
+        <th style="width:105px">Cliente</th>
+        <th style="width:52px">Servizio</th>
+        <th style="width:72px">Fornitore att.</th>
+        <th style="width:98px">Stato</th>
+        <th style="width:68px">Data contatto</th>
+        <th style="width:92px">Appuntamento</th>
+        <th style="width:48px">Canale</th>
         <th style="width:auto">Note</th>
-        <th style="width:45px">Azioni</th>
+        <th style="width:68px">Azioni</th>
       </tr></thead>
       <tbody id="rc_tbody"></tbody>
     </table>
@@ -1281,6 +1291,22 @@ tbody tr.scadenza-parziale:hover td{background:#FFF1D5}
     </div>
     <button class="btn btn-primary" style="font-size:12px;padding:6px 14px;margin-left:auto" onclick="aggiungiOfferta()">+ Aggiungi</button>
   </div>
+  <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center">
+    <div style="display:flex;align-items:center;gap:4px">
+      <label style="font-size:11px;color:#666;white-space:nowrap">⏱ Durata (mesi)</label>
+      <input id="off_durata" type="number" min="0" step="1" placeholder="Es. 24" style="font-size:12px;padding:6px 8px;border:1px solid #ddd;border-radius:8px;width:75px;font-family:Arial">
+    </div>
+    <div style="display:flex;align-items:center;gap:4px">
+      <label style="font-size:11px;color:#666;white-space:nowrap">🤝 Prezzo se già cliente</label>
+      <input id="off_prezzo_cliente" type="text" placeholder="Es. 0,10 €/kWh" style="font-size:12px;padding:6px 8px;border:1px solid #ddd;border-radius:8px;width:110px;font-family:Arial">
+    </div>
+    <div style="display:flex;align-items:center;gap:4px">
+      <label style="font-size:11px;color:#666;white-space:nowrap">⚠️ Recesso anticipato €:</label>
+      <input id="off_pen1" type="number" min="0" step="0.01" placeholder="1° anno" title="Penale se recedi entro il 1° anno" style="font-size:12px;padding:6px 8px;border:1px solid #ddd;border-radius:8px;width:70px;font-family:Arial">
+      <input id="off_pen2" type="number" min="0" step="0.01" placeholder="2° anno" title="Penale se recedi entro il 2° anno" style="font-size:12px;padding:6px 8px;border:1px solid #ddd;border-radius:8px;width:70px;font-family:Arial">
+      <input id="off_pen3" type="number" min="0" step="0.01" placeholder="3° anno" title="Penale se recedi entro il 3° anno" style="font-size:12px;padding:6px 8px;border:1px solid #ddd;border-radius:8px;width:70px;font-family:Arial">
+    </div>
+  </div>
   <div style="display:flex;gap:8px;margin-bottom:12px">
     <textarea id="off_note" rows="2" placeholder="Note libere per il memo WhatsApp (es. Bolletta web obbligatoria, RID obbligatorio, sconto 30% se attivi anche la seconda fornitura...)" style="font-size:12px;padding:6px 10px;border:1px solid #ddd;border-radius:8px;flex:1;font-family:Arial;resize:vertical"></textarea>
   </div>
@@ -1302,7 +1328,7 @@ tbody tr.scadenza-parziale:hover td{background:#FFF1D5}
   </div>
 
   <div style="background:#fff;border:1px solid #e0e0e0;border-radius:8px;overflow-x:auto">
-    <table style="width:100%;min-width:1180px;border-collapse:collapse;font-size:12px;table-layout:auto">
+    <table style="width:100%;min-width:1330px;border-collapse:collapse;font-size:12px;table-layout:auto">
       <thead>
         <tr>
           <th style="padding:8px 10px;text-align:left;font-size:10px;color:#888;font-weight:700;text-transform:uppercase;border-bottom:1px solid #eee">Tipo</th>
@@ -1316,6 +1342,7 @@ tbody tr.scadenza-parziale:hover td{background:#FFF1D5}
           <th style="padding:8px 10px;text-align:center;font-size:10px;color:#888;font-weight:700;text-transform:uppercase;border-bottom:1px solid #eee">RID</th>
           <th style="padding:8px 10px;text-align:center;font-size:10px;color:#888;font-weight:700;text-transform:uppercase;border-bottom:1px solid #eee">Boll. web</th>
           <th style="padding:8px 10px;text-align:left;font-size:10px;color:#888;font-weight:700;text-transform:uppercase;border-bottom:1px solid #eee">Scad. promo</th>
+          <th style="padding:8px 10px;text-align:left;font-size:10px;color:#888;font-weight:700;text-transform:uppercase;border-bottom:1px solid #eee">Condizioni</th>
           <th style="padding:8px 10px;text-align:left;font-size:10px;color:#888;font-weight:700;text-transform:uppercase;border-bottom:1px solid #eee">Note</th>
           <th style="padding:8px 10px;text-align:left;font-size:10px;color:#888;font-weight:700;text-transform:uppercase;border-bottom:1px solid #eee">Azioni</th>
         </tr>
@@ -1355,6 +1382,38 @@ tbody tr.scadenza-parziale:hover td{background:#FFF1D5}
       <button class="btn btn-secondary" onclick="document.getElementById('rinnovoOffertaModal').classList.remove('open')">Annulla</button>
       <button class="btn btn-primary" onclick="salvaRinnovoOfferta()">Salva</button>
     </div>
+  </div>
+</div>
+</div>
+
+<!-- ===== MODAL CONDIZIONI OFFERTA ===== -->
+<div class="modal-bg" id="condizioniOffertaModal">
+<div class="modal workspace-modal" style="max-width:460px">
+  <div class="modal-header">
+    <div class="modal-title">📋 Condizioni offerta</div>
+    <button class="modal-close" onclick="document.getElementById('condizioniOffertaModal').classList.remove('open')">✕</button>
+  </div>
+  <div style="font-size:12px;color:#666;margin-bottom:12px;line-height:1.5">
+    <b id="cond_off_nome">Offerta</b><br>
+    Quando scegli questa offerta nella scheda cliente, durata, oneri di recesso e prezzo "se già cliente" si compilano da soli.
+  </div>
+  <div class="form-group">
+    <label style="font-size:11px;font-weight:600;color:#555;display:block;margin-bottom:4px">⏱ Durata dell'offerta (mesi)</label>
+    <input type="number" id="cond_off_durata" min="0" step="1" placeholder="Es. 24" style="width:100%;font-size:13px;padding:8px 10px;border:1px solid #ddd;border-radius:6px;box-sizing:border-box">
+  </div>
+  <div class="form-group" style="margin-top:10px">
+    <label style="font-size:11px;font-weight:600;color:#555;display:block;margin-bottom:4px">🤝 Prezzo se già cliente del fornitore</label>
+    <input type="text" id="cond_off_prezzo_cliente" placeholder="Es. 0,10 €/kWh (il prezzo normale resta nella colonna Prezzo)" style="width:100%;font-size:13px;padding:8px 10px;border:1px solid #ddd;border-radius:6px;box-sizing:border-box">
+  </div>
+  <div style="margin-top:12px">
+    <label style="font-size:11px;font-weight:600;color:#555;display:block;margin-bottom:4px">⚠️ Oneri di recesso anticipato</label>
+    <div style="font-size:11px;color:#888;margin-bottom:6px">Una riga per scaglione: "entro N mesi dall'inizio → importo". Es. 12 mesi → 130 €, 24 mesi → 80 €, 36 mesi → 40 €.</div>
+    <div id="cond_off_penali"></div>
+    <button type="button" class="btn btn-secondary" style="font-size:11px;padding:3px 10px;margin-top:6px" onclick="condAddRiga()">+ Aggiungi scaglione</button>
+  </div>
+  <div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end">
+    <button class="btn btn-secondary" onclick="document.getElementById('condizioniOffertaModal').classList.remove('open')">Annulla</button>
+    <button class="btn btn-primary" onclick="salvaCondizioniOfferta()">Salva</button>
   </div>
 </div>
 </div>
@@ -1924,6 +1983,8 @@ L3 - Plus&#9;110€" style="width:100%;min-height:90px;font-size:12px;padding:8p
   <div class="d-hero" id="d_header"></div>
   <!-- ALERT BAR -->
   <div id="d_alert"></div>
+  <!-- AVVISO RICONTRATTUALIZZAZIONE: già contattato? -->
+  <div id="d_ricontr"></div>
   <!-- QUICK EDIT: stato pratica / conferma contratto / quality call -->
   <div id="d_quick"></div>
   <!-- TABS -->
@@ -1974,6 +2035,10 @@ L3 - Plus&#9;110€" style="width:100%;min-height:90px;font-size:12px;padding:8p
   <div class="form-group"><label>Supabase Project URL</label><input type="text" id="docs_cfg_url" placeholder="https://xxxxx.supabase.co" style="width:100%;font-size:12px;padding:7px 10px;border:1px solid var(--border);border-radius:var(--radius);font-family:inherit"></div>
   <div class="form-group" style="margin-top:8px"><label>Supabase anon key</label><input type="text" id="docs_cfg_key" placeholder="eyJhbGciOi..." style="width:100%;font-size:12px;padding:7px 10px;border:1px solid var(--border);border-radius:var(--radius);font-family:inherit"></div>
   <div class="form-group" style="margin-top:8px"><label>Nome bucket</label><input type="text" id="docs_cfg_bucket" placeholder="documenti" style="width:100%;font-size:12px;padding:7px 10px;border:1px solid var(--border);border-radius:var(--radius);font-family:inherit"></div>
+  <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+    <button class="btn btn-secondary" style="width:100%;font-size:12px" onclick="copiaConfigDocumentiPerAppEsterna()">📋 Copia configurazione per "Documenti clienti"</button>
+    <div style="font-size:11px;color:#888;margin-top:6px;line-height:1.5">Copia negli appunti i dati per collegare l'app "Documenti clienti": aprila, vai su ⚙ Configurazione e premi "Incolla configurazione dal gestionale".</div>
+  </div>
   <div class="modal-footer" style="margin-top:14px">
     <button class="btn btn-secondary" onclick="document.getElementById('docsCfgModal').classList.remove('open')">Annulla</button>
     <button class="btn btn-primary" onclick="salvaConfigDocumenti()">Salva e connetti</button>
@@ -2641,7 +2706,7 @@ function loadData() {
     renderStats();
     renderTable();
     showSyncStatus('ok');
-    setTimeout(function(){autoAttivaContratti();loadRicontrData(function(){loadTicketDB(function(){checkScadenze();addCampanellaBtn();updateTicketBadge();refreshCampanellaBadge();});});loadPromemoria(function(){addPromemoriaBtn();});initCustomTemplates();},500);
+    setTimeout(function(){autoAttivaContratti();loadRicontrData(function(){try{renderTable();}catch(e){}loadTicketDB(function(){checkScadenze();addCampanellaBtn();updateTicketBadge();refreshCampanellaBadge();});});loadPromemoria(function(){addPromemoriaBtn();});initCustomTemplates();},500);
     // attiva listener real-time per aggiornamenti collega
     startRealTimeSync();
   }).catch(function(err) {
@@ -3303,6 +3368,12 @@ function renderTable(){
     if(d!==null&&d>=0&&d<=30)sc='color:#633806;font-weight:700';
     if(d!==null&&d<0)sc='color:#791F1F;font-weight:700';
     const sl=r.stato.toLowerCase().replace(/ /g,'-');
+    const _podsStato=(r.pods||[]);
+    const _nCessate=_podsStato.filter(p=>p.stato_fornitura==='cessata').length;
+    const _nAttive=_podsStato.length-_nCessate;
+    const statoBadgeHtml=(_nCessate>0&&_nAttive>0)
+      ? `<span class="badge mista" title="${_nAttive} fornitura/e attiva/e, ${_nCessate} cessata/e">${_nAttive} attiv${_nAttive===1?'a':'e'} / ${_nCessate} cessat${_nCessate===1?'a':'e'}</span>`
+      : `<span class="badge ${sl}">${r.stato}</span>`;
     const ps=getPagamentoStatoEffettivo(r);
     const displayFornitore = r.fornitore || (r.pods&&r.pods[0]?(r.pods[0].fornitore_entrante||r.pods[0].fornitore_uscente||''):'-');
     const displayScadenza = r.scadenza || (r.pods&&r.pods[0]?r.pods[0].data_scadenza:'');
@@ -3350,7 +3421,7 @@ function renderTable(){
       <td title="${r.nome}" style="overflow:visible;white-space:normal">
         <div style="display:flex;align-items:center;gap:4px;min-width:0">
           <strong style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:20px;flex:0 1 auto">${r.nome}</strong>
-          <span style="display:flex;align-items:center;gap:3px;flex-shrink:0;white-space:nowrap">${statoScadenze.badge}${tc_badge}${conf_badge}${qc_badge}${otp_badge}${attPrevBadge}${beghe_aperte?`<span style="font-size:9px;background:#FCEBEB;color:#791F1F;border-radius:10px;padding:1px 5px">${beghe_aperte}⚠</span>`:''}${problemi_pod?`<span title="${problemi_pod} utenze con problema fornitore" style="font-size:9px;background:#FFF0F0;color:#8A1C1C;border:1px solid #E8B0B0;border-radius:10px;padding:1px 5px">⚠ ${problemi_pod}</span>`:''}${(()=>{
+          <span style="display:flex;align-items:center;gap:3px;flex-shrink:0;white-space:nowrap">${statoScadenze.badge}${rcBadgeRiga(r)}${tc_badge}${conf_badge}${qc_badge}${otp_badge}${attPrevBadge}${beghe_aperte?`<span style="font-size:9px;background:#FCEBEB;color:#791F1F;border-radius:10px;padding:1px 5px">${beghe_aperte}⚠</span>`:''}${problemi_pod?`<span title="${problemi_pod} utenze con problema fornitore" style="font-size:9px;background:#FFF0F0;color:#8A1C1C;border:1px solid #E8B0B0;border-radius:10px;padding:1px 5px">⚠ ${problemi_pod}</span>`:''}${(()=>{
         const podsAll=r.pods||[];
         if(podsAll.length<=1) return '';
         const podsAttivi=podsAll.filter(p=>p.data_attivazione).length;
@@ -3385,7 +3456,7 @@ function renderTable(){
         if(fPod&&fPdr&&fPod!==fPdr) return fPod+' / '+fPdr;
         return fPod||fPdr||r.fornitore||'-';
       })()}</td>
-      <td><span class="badge ${sl}">${r.stato}</span></td>
+      <td>${statoBadgeHtml}</td>
       <td style="${isBegheTab||isAssegnatoTab?'':''+sc}">${(()=>{
         if(isBegheTab) return begaSummary;
         if(isAssegnatoTab) return assegnatoSummary;
@@ -3736,12 +3807,13 @@ function renderPodList(){
     const prezzoSummary=p.prezzo?`<span style="color:#1E4E82;font-weight:600">${p.prezzo}</span>`:'';
     const problemaSummary=p.problema_fornitore?`<span class="pod-problema-badge">⚠ ${p.problema_fornitore_motivo||'Problema fornitore'}</span>`:'';
     const assegnatoSummary=p.assegnato?`<span title="Assegnato a collaboratore esterno" style="font-size:10px;font-weight:700;background:#F3EEFF;color:#4A1A7C;border:1px solid #D8C4EC;border-radius:10px;padding:1px 7px;white-space:nowrap">🤝 ${p.assegnato}</span>`:'';
+    const cessataSummary=p.stato_fornitura==='cessata'?`<span class="badge pod-cessata" title="${p.data_cessazione?'Cessata il '+fmtDate(p.data_cessazione):'Fornitura cessata'}">⛔ Cessata</span>`:'';
     return `<div class="pod-card${isOpen?' open':''}" id="podcard_${i}">
       <div class="pod-card-header" onclick="togglePodCard(${i})">
         <span class="pod-chevron" style="margin-right:6px">▼</span>
         <span class="pod-card-title" style="color:${luce?'#1A4A7C':'#2F5038'};min-width:100px">${luce?'⚡ POD':'🔥 PDR'} #${i+1}</span>
         <span style="font-size:9px;font-weight:700;padding:1px 6px;border-radius:8px;margin-right:4px;${(p.uso==='non_residenziale'||p.uso==='business')?'background:#1E4E82;color:#BFD4F5':(p.uso==='domestico_non_residente'?'background:#FDF4DC;color:#6B4800':'background:#EEE;color:#777')}">${(p.uso==='non_residenziale'||p.uso==='business')?'🏢 BUSINESS':(p.uso==='domestico_non_residente'?'🏠 2ª CASA':'👤 RESIDENZIALE')}</span>
-        <div class="pod-card-summary">${codSummary}${fornSummary}${opSummary}${prezzoSummary}${problemaSummary}${assegnatoSummary}</div>
+        <div class="pod-card-summary">${codSummary}${fornSummary}${opSummary}${prezzoSummary}${problemaSummary}${assegnatoSummary}${cessataSummary}</div>
         <button class="pod-remove" onclick="event.stopPropagation();removePod(${i})">✕</button>
       </div>
       <div class="pod-body">
@@ -3797,6 +3869,15 @@ function renderPodList(){
               <option value="cambio_interno" ${p.tipo_op==='cambio_interno'?'selected':''}>Cambio offerta interno</option>
             </select>
           </div>
+          <div class="form-group"><label>Stato fornitura</label>
+            <select onchange="tmpPods[${i}].stato_fornitura=this.value;updatePodSummary(${i});renderPodList()" style="${p.stato_fornitura==='cessata'?'background:#F5F5F5;color:#666':''}">
+              <option value="attiva" ${p.stato_fornitura!=='cessata'?'selected':''}>✅ Attiva</option>
+              <option value="cessata" ${p.stato_fornitura==='cessata'?'selected':''}>⛔ Cessata</option>
+            </select>
+          </div>
+          ${p.stato_fornitura==='cessata'?`<div class="form-group"><label>Data cessazione</label>
+            <input type="date" value="${p.data_cessazione||''}" oninput="tmpPods[${i}].data_cessazione=this.value">
+          </div>`:''}
           <div class="form-group"><label>Tipo bolletta</label>
             <select onchange="tmpPods[${i}].bolletta=this.value">
               <option value="" ${!p.bolletta?'selected':''}>-- Seleziona --</option>
@@ -3825,6 +3906,9 @@ function renderPodList(){
           <div class="form-group"><label>PCV mensile (quota fissa)</label>
             <input type="text" value="${p.pcv||''}" placeholder="Es. 8,00 €/mese" oninput="tmpPods[${i}].pcv=this.value" id="pod_pcv_${i}">
           </div>
+          <div class="form-group full" id="pod_giacl_wrap_${i}" style="${p.prezzo_cliente_off?'':'display:none;'}background:#EAF6EE;border-radius:6px;padding:4px 8px">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:12px"><input type="checkbox" id="pod_giacl_chk_${i}" style="width:auto" ${p.gia_cliente?'checked':''} onchange="podGiaCliente(${i},this.checked)"> <span id="pod_giacl_txt_${i}">✅ Già cliente del fornitore → prezzo ${p.prezzo_cliente_off||''} (invece di ${p.prezzo_std||''})</span></label>
+          </div>
           <div class="form-group"><label>Sconto applicato</label>
             <div style="display:flex;gap:4px;align-items:center">
               <input type="number" step="0.01" value="${p.sconto_valore||''}" placeholder="Es. 10" style="width:80px" oninput="tmpPods[${i}].sconto_valore=this.value">
@@ -3838,12 +3922,13 @@ function renderPodList(){
             <input type="text" value="${p.nome_offerta||''}" placeholder="Es. Acea Fix 12M" oninput="tmpPods[${i}].nome_offerta=this.value" id="pod_nomeoff_${i}">
           </div>
           <div class="form-group"><label>Durata contratto</label>
-            <select onchange="tmpPods[${i}].durata=this.value">
+            <select id="pod_durata_${i}" onchange="tmpPods[${i}].durata=this.value">
               <option value="" ${!p.durata?'selected':''}>-- Seleziona --</option>
               <option value="12" ${p.durata==='12'?'selected':''}>12 mesi</option>
               <option value="24" ${p.durata==='24'?'selected':''}>24 mesi</option>
               <option value="36" ${p.durata==='36'?'selected':''}>36 mesi</option>
               <option value="indeterminato" ${p.durata==='indeterminato'?'selected':''}>Indeterminato</option>
+              ${(p.durata&&['12','24','36','indeterminato'].indexOf(String(p.durata))<0)?`<option value="${p.durata}" selected>${p.durata} mesi</option>`:''}
             </select>
           </div>
           <div class="form-group"><label>Data inizio contratto</label>
@@ -3851,6 +3936,9 @@ function renderPodList(){
           </div>
           <div class="form-group"><label>Data scadenza contratto</label>
             <input type="date" value="${p.data_scadenza||''}" id="pod_scad_${i}" oninput="tmpPods[${i}].data_scadenza=this.value">
+          </div>
+          <div class="form-group full"><label>⚠️ Oneri di recesso anticipato</label>
+            <input type="text" id="pod_penali_${i}" value="${(p.penali_txt||'').replace(/"/g,'&quot;')}" placeholder="Es. 130 € entro il 1° anno · 80 € entro il 2° anno" oninput="tmpPods[${i}].penali_txt=this.value">
           </div>
           <div class="form-group" style="background:#EAF3DE;border-radius:6px;padding:4px 6px"><label>📅 Data inserimento CRM (questo POD/PDR)</label>
             <input type="date" value="${p.data_ins||''}" title="Modificabile: usata per il riepilogo mensile gettoni" oninput="tmpPods[${i}].data_ins=this.value">
@@ -3894,6 +3982,18 @@ function renderPodList(){
                 </div>
                 <div class="form-group"><label>Data apertura problema</label><input type="date" value="${p.problema_fornitore_data||''}" oninput="tmpPods[${i}].problema_fornitore_data=this.value"></div>
                 <div class="form-group"><label>Prossimo sollecito</label><input type="date" value="${p.problema_fornitore_prossimo||''}" oninput="tmpPods[${i}].problema_fornitore_prossimo=this.value"></div>
+                ${p.problema_fornitore_motivo==='Ritardo attivazione' ? `<div class="form-group full" style="background:#FFF7E0;border-radius:6px;padding:6px 8px">
+                  <label>📅 Nuova data di attivazione prevista</label>
+                  <input type="date" value="${p.data_attivazione_prevista||''}" oninput="tmpPods[${i}].data_attivazione_prevista=this.value" onchange="updatePodSummary(${i});renderPodList();">
+                </div>` : ''}
+                ${p.problema_fornitore_motivo==='Attesa appuntamento tecnici' ? `<div class="form-group full" style="display:flex;gap:8px;background:#FFF7E0;border-radius:6px;padding:6px 8px">
+                  <div class="form-group" style="flex:1"><label>📅 Data appuntamento tecnico</label>
+                    <input type="date" value="${p.appuntamento_tecnico_data||''}" oninput="tmpPods[${i}].appuntamento_tecnico_data=this.value">
+                  </div>
+                  <div class="form-group" style="flex:1"><label>⏰ Fascia oraria</label>
+                    <input type="text" placeholder="Es. 9:00-13:00" value="${p.appuntamento_tecnico_fascia||''}" oninput="tmpPods[${i}].appuntamento_tecnico_fascia=this.value">
+                  </div>
+                </div>` : ''}
                 <div class="form-group full"><label>Note sollecito / problema</label><textarea style="resize:vertical;height:54px;font-size:12px;padding:7px 10px;border:1px solid #E8B0B0;border-radius:6px;background:#fff;font-family:inherit;color:#2C2416" placeholder="Es. Sollecitato fornitore il 20/08 — pratica bloccata per verifica tecnica" oninput="tmpPods[${i}].problema_fornitore_note=this.value">${p.problema_fornitore_note||''}</textarea></div>
               </div>
             </div>
@@ -4539,6 +4639,9 @@ function renderServiziList() {
         + '<div class="form-group"><label>ICCID SIM gestore entrante</label><input type="text" value="'+esc2(s.tel_iccid_entrante)+'" oninput="tmpServizi['+i+'].tel_iccid_entrante=this.value"></div>'
         + '<div class="form-group"><label>Prezzo offerta fisso (€)</label><input type="text" value="'+esc2(s.tel_prezzo_fisso)+'" oninput="tmpServizi['+i+'].tel_prezzo_fisso=this.value"></div>'
         + '<div class="form-group"><label>Prezzo offerta SIM (€)</label><input type="text" value="'+esc2(s.tel_prezzo_sim)+'" oninput="tmpServizi['+i+'].tel_prezzo_sim=this.value"></div>'
+        + (s.prezzo_cliente_off ? '<div class="form-group full" style="background:#EAF6EE;border-radius:6px;padding:4px 8px"><label style="display:flex;align-items:center;gap:6px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:12px"><input type="checkbox" style="width:auto" '+(s.gia_cliente?'checked':'')+' onchange="srvGiaCliente('+i+',this.checked)"> ✅ Già cliente del fornitore → prezzo '+esc2(s.prezzo_cliente_off)+' (invece di '+esc2(s.prezzo_std)+')</label></div>' : '')
+        + '<div class="form-group"><label>⏱ Durata (mesi)</label><input type="number" min="0" step="1" value="'+esc2(s.durata)+'" oninput="tmpServizi['+i+'].durata=this.value;srvCalcScadenza('+i+')"></div>'
+        + '<div class="form-group full"><label>⚠️ Oneri di recesso anticipato</label><input type="text" value="'+esc2(s.penali_txt)+'" placeholder="Es. 130 € entro il 1° anno · 80 € entro il 2° anno" oninput="tmpServizi['+i+'].penali_txt=this.value"></div>'
         + '<div class="form-group full"><label>Indirizzo consegna modem</label><input type="text" value="'+esc2(s.tel_indirizzo_modem)+'" oninput="tmpServizi['+i+'].tel_indirizzo_modem=this.value"></div>'
         + '<div class="form-group full" style="background:#E6F1FB;border-radius:6px;padding:4px 6px"><label>🏛️ Agenzia</label><input type="text" list="dl_agenzie" value="'+esc2(s.agenzia)+'" placeholder="Agenzia tramite cui è stato inserito" title="Agenzia usata per questo contratto tel: serve a suggerire l\'importo giusto dal Listino Gettoni" oninput="tmpServizi['+i+'].agenzia=this.value;renderGettoniList()"></div>';
     } else if (s.tipo === 'auto') {
@@ -4556,8 +4659,8 @@ function renderServiziList() {
       '<div class="form-grid">'
       + '<div class="form-group"><label>Fornitore / Società</label><input type="text" value="'+esc2(s.fornitore)+'" oninput="tmpServizi['+i+'].fornitore=this.value"></div>'
       + '<div class="form-group"><label>Codice contratto</label><input type="text" value="'+esc2(s.codice)+'" oninput="tmpServizi['+i+'].codice=this.value"></div>'
-      + '<div class="form-group"><label>Data inizio</label><input type="date" value="'+esc2(s.inizio)+'" oninput="tmpServizi['+i+'].inizio=this.value"></div>'
-      + '<div class="form-group"><label>Data scadenza</label><input type="date" value="'+esc2(s.scadenza)+'" oninput="tmpServizi['+i+'].scadenza=this.value"></div>'
+      + '<div class="form-group"><label>Data inizio</label><input type="date" value="'+esc2(s.inizio)+'" oninput="tmpServizi['+i+'].inizio=this.value;srvCalcScadenza('+i+')"></div>'
+      + '<div class="form-group"><label>Data scadenza</label><input type="date" id="srv_scad_'+i+'" value="'+esc2(s.scadenza)+'" oninput="tmpServizi['+i+'].scadenza=this.value"></div>'
       + '<div class="form-group"><label>Valore mensile (€)</label><input type="number" value="'+esc2(s.valore)+'" oninput="tmpServizi['+i+'].valore=this.value"></div>'
       + '<div class="form-group"><label>Stato</label><select onchange="tmpServizi['+i+'].stato=this.value">'
       + ['Proposta','In lavorazione','Attivo','Scaduto'].map(function(st){return '<option '+sel(s.stato,st)+'>'+st+'</option>';}).join('')
@@ -4834,17 +4937,16 @@ function openEdit(id){
 
 // Testo del messaggio di benvenuto inviato (previa conferma) ai nuovi clienti
 function testoMessaggioBenvenuto(r){
-  var primoNome = (r.nome||'').split(' ')[0];
-  return 'Ciao ' + primoNome + '! 😊 *Benvenuto in Professione Tutela Utenze!*\n'
-    + 'Grazie per aver scelto di affidarti a noi. ❤️\n'
+  return '*Benvenuto in Professione Tutela Utenze!*\n'
+    + 'Grazie per aver scelto di affidarti a noi.\n'
     + 'Siamo felici di iniziare questo percorso insieme e saremo sempre a tua disposizione per offrirti supporto, attenzione e chiarezza.\n\n'
-    + '📞 Carmen 350 091 2182\n'
-    + '📞 Emanuele 342 637 806\n'
-    + '📧 Per invio fatture e documenti: info@professionetutelautenze.it\n'
-    + '📧 Per informazioni: professionetutelautenze@gmail.com\n'
-    + '🕘 Ufficio: lunedì–venerdì, 9:30–18:00\n'
-    + '📍 Largo Marconi 8/A – Valenzano (BA)\n\n'
-    + 'Grazie ancora per la fiducia. ❤️\n'
+    + 'Carmen 350 091 2182\n'
+    + 'Emanuele 342 637 806\n'
+    + 'Per invio fatture e documenti: info@professionetutelautenze.it\n'
+    + 'Per informazioni: professionetutelautenze@gmail.com\n'
+    + 'Ufficio: lunedì–venerdì, 9:30–18:00\n'
+    + 'Largo Marconi 8/A – Valenzano (BA)\n\n'
+    + 'Grazie ancora per la fiducia.\n'
     + 'Benvenuto!';
 }
 
@@ -5002,6 +5104,11 @@ function renderDetailHero(r){
   const hasPdr=(r.pods||[]).some(p=>p.tipo==='pdr');
   const servLabel=hasPod&&hasPdr?'⚡🔥 Dual Luce+Gas':(TIPOICON[r.tipo]||'')+' '+(TIPOLABEL[r.tipo]||r.tipo);
   const statoClass=(r.stato||'').toLowerCase().indexOf('attiv')>=0?'ok':(r.stato||'').toLowerCase().indexOf('scad')>=0?'err':'warn';
+  const _hNCessate=(r.pods||[]).filter(p=>p.stato_fornitura==='cessata').length;
+  const _hNAttive=(r.pods||[]).length-_hNCessate;
+  const statoHeroHtml=(_hNCessate>0&&_hNAttive>0)
+    ? `<span class="d-hero-badge warn" title="${_hNAttive} fornitura/e attiva/e, ${_hNCessate} cessata/e">${_hNAttive} attiv${_hNAttive===1?'a':'e'} / ${_hNCessate} cessat${_hNCessate===1?'a':'e'}</span>`
+    : (r.stato?`<span class="d-hero-badge ${statoClass}">${r.stato}</span>`:'');
   const pagamentoStatoEffettivo=getPagamentoStatoEffettivo(r);
   const pagClass=pagamentoStatoEffettivo==='pagato'?'ok':pagamentoStatoEffettivo==='ko'?'err':'warn';
   document.getElementById('d_header').innerHTML=`
@@ -5010,7 +5117,7 @@ function renderDetailHero(r){
       <div class="d-hero-nome">${r.nome}${r.tipo_cliente==='business'?' <span style="font-size:9px;background:rgba(255,255,255,0.2);border-radius:3px;padding:1px 5px">BIZ</span>':''}</div>
       <div class="d-hero-badges">
         <span class="d-hero-badge">${servLabel}</span>
-        ${r.stato?`<span class="d-hero-badge ${statoClass}">${r.stato}</span>`:''}
+        ${statoHeroHtml}
         ${r.tipo_op?`<span class="d-hero-badge">${TIPO_OP_LABEL[r.tipo_op]||r.tipo_op}</span>`:''}
         ${pagamentoStatoEffettivo?`<span class="d-hero-badge ${pagClass}">${PAG_STATO_LABEL[pagamentoStatoEffettivo]||pagamentoStatoEffettivo}</span>`:''}
         ${r.data_inserimento?`<span class="d-hero-badge">📅 ${fmtDate(r.data_inserimento)}</span>`:''}
@@ -5079,6 +5186,7 @@ function renderDetailHero(r){
         ${mkSelect('dq_qc',QC_OPTS,r.quality_call,'quality_call')}
       </div>
     </div>`;
+  renderDetailRicontr(r);
 }
 
 function quickUpdateCampo(id,campo,valore){
@@ -5369,7 +5477,7 @@ function openDetail(id){
       + (p.prezzo?'<span><strong>Prezzo:</strong> '+p.prezzo+'</span>':'')
       + (p.data_scadenza?'<span style="'+scadStyle+'"><strong>Scadenza:</strong> '+fmtDate(p.data_scadenza)+scadSuffix+'</span>':'')
       + '</div>'
-      + (p.problema_fornitore?'<div style="margin-top:5px;padding:5px 7px;background:#FFF7F7;border-left:3px solid #C0392B;border-radius:4px;font-size:10px;color:#8A1C1C"><strong>⚠️ Problema fornitore:</strong> '+(p.problema_fornitore_note||'da verificare')+(p.problema_fornitore_prossimo?' · prossimo sollecito '+fmtDate(p.problema_fornitore_prossimo):'')+'</div>':'')
+      + (p.problema_fornitore?'<div style="margin-top:5px;padding:5px 7px;background:#FFF7F7;border-left:3px solid #C0392B;border-radius:4px;font-size:10px;color:#8A1C1C"><strong>⚠️ Problema fornitore:</strong> '+(p.problema_fornitore_note||'da verificare')+(p.problema_fornitore_prossimo?' · prossimo sollecito '+fmtDate(p.problema_fornitore_prossimo):'')+(p.problema_fornitore_motivo==='Ritardo attivazione'&&p.data_attivazione_prevista?' · 📅 nuova attivazione prevista '+fmtDate(p.data_attivazione_prevista):'')+(p.problema_fornitore_motivo==='Attesa appuntamento tecnici'&&p.appuntamento_tecnico_data?' · 🔧 appuntamento tecnico '+fmtDate(p.appuntamento_tecnico_data)+(p.appuntamento_tecnico_fascia?' ('+p.appuntamento_tecnico_fascia+')':''):'')+'</div>':'')
       + '</div></div>';
   }).join('') : '';
 
@@ -5473,12 +5581,12 @@ function openDetail(id){
       const bizUso=(p.uso==='non_residenziale'||p.uso==='business');
       const casa2Uso=p.uso==='domestico_non_residente';
       return `<div class="d-pod-card">
-        <div class="d-pod-title">${p.tipo==='pod'?'⚡ POD — Luce':'🔥 PDR — Gas'} <span style="font-family:monospace;font-size:12px;font-weight:400">${p.codice||''}</span> <span style="font-size:9px;font-weight:700;padding:1px 6px;border-radius:8px;${bizUso?'background:#1E4E82;color:#BFD4F5':(casa2Uso?'background:#FDF4DC;color:#6B4800':'background:#EEE;color:#777')}">${bizUso?'🏢 BUSINESS':(casa2Uso?'🏠 2ª CASA':'👤 RESIDENZIALE')}</span></div>
+        <div class="d-pod-title">${p.tipo==='pod'?'⚡ POD — Luce':'🔥 PDR — Gas'} <span style="font-family:monospace;font-size:12px;font-weight:400">${p.codice||''}</span> <span style="font-size:9px;font-weight:700;padding:1px 6px;border-radius:8px;${bizUso?'background:#1E4E82;color:#BFD4F5':(casa2Uso?'background:#FDF4DC;color:#6B4800':'background:#EEE;color:#777')}">${bizUso?'🏢 BUSINESS':(casa2Uso?'🏠 2ª CASA':'👤 RESIDENZIALE')}</span> ${p.stato_fornitura==='cessata'?`<span class="badge pod-cessata" title="${p.data_cessazione?'Cessata il '+fmtDate(p.data_cessazione):'Fornitura cessata'}">⛔ Cessata${p.data_cessazione?' — '+fmtDate(p.data_cessazione):''}</span>`:'<span class="badge pod-cessata" style="background:#EAF3DE;color:#2F5038">✅ Attiva</span>'}</div>
         <div class="d-pod-grid">
           <div>${F('Indirizzo fornitura',p.indirizzo)}${p.indirizzo_fatturazione?F('📮 Ind. fatturazione',p.indirizzo_fatturazione):''}${F('Fornitore uscente',p.fornitore_uscente)}${F('Fornitore entrante',p.fornitore_entrante)}${F('Uso',p.uso==='non_residenziale'?'Non residenziale':(p.uso==='domestico_non_residente'?'🏠 Domestico non residente (2ª casa)':(p.uso==='residenziale'?'Residenziale':(p.uso==='business'?'Business':p.uso))))}${F('Tipo operazione',TIPO_OP_LABEL[p.tipo_op]||p.tipo_op)}${F('Bolletta',p.bolletta==='web'?'🌐 Web':'📄 Cartacea')}${F('Pagamento',{iban:'🏦 IBAN',bollettino:'📮 Bollettino',rid:'🔄 RID',domiciliazione:'🏦 Domiciliazione',bonifico:'💸 Bonifico'}[p.pagamento]||p.pagamento)}${p.matricola?F((p.tipo==='pod'?'⚡ Matricola MM':'🔥 Matricola misuratore'),p.matricola):''}${p.remi?F('🔵 Codice REMI',p.remi):''}${p.lettura?F('📊 Lettura contatore',p.lettura+(p.data_lettura?' del '+fmtDate(p.data_lettura):'')):''}${F('Cod. contratto',p.codice_contratto)}</div>
           <div>${F('Data inizio',fmtDate(p.data_inizio))}
           <div class="d-field"><div class="d-field-label">Data scadenza</div><div class="d-field-value" style="${scadStyle}">${fmtDate(p.data_scadenza)}${scadSuffix}</div></div>
-          ${F('Data attivazione',fmtDate(p.data_attivazione))}${(!p.data_attivazione&&p.data_attivazione_prevista)?F('⏳ Prevista',fmtDate(p.data_attivazione_prevista)):''}${F('Prezzo offerta',p.prezzo)}${F('PCV mensile',p.pcv)}${F('Durata',p.durata?p.durata==='indeterminato'?'Indeterminato':p.durata+' mesi':'')}${p.tipo==='pod'?F('Potenza',p.potenza?p.potenza+' kW':''):''} ${F('Consumo',p.consumo?p.consumo+(p.tipo==='pod'?' kWh':' Smc'):'')}${p.ultima_fattura_importo?F('💶 Ultima fattura',p.ultima_fattura_importo+' €'+(p.ultima_fattura_data?' del '+fmtDate(p.ultima_fattura_data):'')):''}${p.assegnato?F('🤝 Assegnato a',p.assegnato):''}</div>
+          ${F('Data attivazione',fmtDate(p.data_attivazione))}${(!p.data_attivazione&&p.data_attivazione_prevista)?F('⏳ Prevista',fmtDate(p.data_attivazione_prevista)):''}${F('Prezzo offerta',p.prezzo)}${F('PCV mensile',p.pcv)}${F('Durata',p.durata?p.durata==='indeterminato'?'Indeterminato':p.durata+' mesi':'')}${p.penali_txt?F('⚠️ Oneri recesso',p.penali_txt):''}${penaleAttualeLabel(p)?F('💸 Penale se recede oggi',penaleAttualeLabel(p)):''}${p.gia_cliente?F('🤝 Prezzo','già cliente'):''}${p.tipo==='pod'?F('Potenza',p.potenza?p.potenza+' kW':''):''} ${F('Consumo',p.consumo?p.consumo+(p.tipo==='pod'?' kWh':' Smc'):'')}${p.ultima_fattura_importo?F('💶 Ultima fattura',p.ultima_fattura_importo+' €'+(p.ultima_fattura_data?' del '+fmtDate(p.ultima_fattura_data):'')):''}${p.assegnato?F('🤝 Assegnato a',p.assegnato):''}</div>
         </div>
         ${(p.storico&&p.storico.length)?`<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--border)">
           <span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:#B0A080">📜 Storico fornitori precedenti (${p.storico.length})</span>
@@ -5632,7 +5740,8 @@ function openDetail(id){
         + F('Gestore uscente Tel. fisso',s.tel_gestore_uscente) + F('Codice migrazione',s.tel_cod_migrazione)
         + F('Gestore uscente SIM',s.tel_gestore_uscente_sim) + F('ICCID gestore uscente',s.tel_iccid_uscente)
         + F('ICCID SIM gestore entrante',s.tel_iccid_entrante) + F('Prezzo offerta fisso',s.tel_prezzo_fisso?'€ '+s.tel_prezzo_fisso:'')
-        + F('Prezzo offerta SIM',s.tel_prezzo_sim?'€ '+s.tel_prezzo_sim:'') + F('Indirizzo consegna modem',s.tel_indirizzo_modem);
+        + F('Prezzo offerta SIM',s.tel_prezzo_sim?'€ '+s.tel_prezzo_sim:'') + F('Indirizzo consegna modem',s.tel_indirizzo_modem)
+        + (s.durata?F('Durata',s.durata+' mesi'):'') + (s.penali_txt?F('⚠️ Oneri recesso',s.penali_txt):'') + (penaleAttualeLabel(s)?F('💸 Penale se recede oggi',penaleAttualeLabel(s)):'');
     }
     if (s.tipo==='fotovoltaico') {
       extra = F('Potenza (kW)',s.kw) + F('N° pannelli',s.moduli) + F('Tipologia immobile',s.pv_tipologia) + F('Tetto',s.pv_tetto)
@@ -7552,8 +7661,15 @@ function aggiungiOfferta() {
   var bollweb = document.getElementById('off_bollweb').value;
   var scad_promo = document.getElementById('off_scad_promo').value;
   var note = document.getElementById('off_note').value.trim();
+  var durata_mesi = (document.getElementById('off_durata').value || '').trim();
+  var prezzo_cliente = (document.getElementById('off_prezzo_cliente').value || '').trim();
+  var penali = offNormPenali([
+    { mesi: 12, euro: document.getElementById('off_pen1').value },
+    { mesi: 24, euro: document.getElementById('off_pen2').value },
+    { mesi: 36, euro: document.getElementById('off_pen3').value }
+  ]);
   if (!nome || !prezzo) { alert('Inserire almeno nome offerta e prezzo.'); return; }
-  offerte.push({ id: Date.now(), tipo, tariffa, fornitore, nome, prezzo, pcv, sconto_euro, sconto_perc, rid, bollweb, scad_promo, note, attiva: true });
+  offerte.push({ id: Date.now(), tipo, tariffa, fornitore, nome, prezzo, pcv, sconto_euro, sconto_perc, rid, bollweb, scad_promo, note, durata_mesi, prezzo_cliente, penali, attiva: true });
   saveOfferte();
   document.getElementById('off_nome').value = '';
   document.getElementById('off_prezzo').value = '';
@@ -7564,6 +7680,11 @@ function aggiungiOfferta() {
   document.getElementById('off_bollweb').value = '';
   document.getElementById('off_scad_promo').value = '';
   document.getElementById('off_note').value = '';
+  document.getElementById('off_durata').value = '';
+  document.getElementById('off_prezzo_cliente').value = '';
+  document.getElementById('off_pen1').value = '';
+  document.getElementById('off_pen2').value = '';
+  document.getElementById('off_pen3').value = '';
   document.getElementById('off_tariffa').value = 'fissa';
   renderOfferte();
   renderOpportunitaProposte();
@@ -7708,13 +7829,14 @@ function renderOfferte() {
     // Riga separatore di gruppo, cliccabile per espandere/collassare
     var groupRow = document.createElement('tr');
     groupRow.style.cursor = 'pointer';
-    groupRow.innerHTML = '<td colspan="13" style="padding:6px 10px;background:#f5f5f7;font-size:11px;font-weight:700;color:#555;border-bottom:1px solid #eee;border-top:1px solid #e5e5e5"><span style="display:inline-block;width:14px">' + (isCollapsed ? '▸' : '▾') + '</span>🏢 ' + (group.label||'Senza fornitore') + ' <span style="font-weight:400;color:#999">(' + group.items.length + ')</span></td>';
+    groupRow.innerHTML = '<td colspan="14" style="padding:6px 10px;background:#f5f5f7;font-size:11px;font-weight:700;color:#555;border-bottom:1px solid #eee;border-top:1px solid #e5e5e5"><span style="display:inline-block;width:14px">' + (isCollapsed ? '▸' : '▾') + '</span>🏢 ' + (group.label||'Senza fornitore') + ' <span style="font-weight:400;color:#999">(' + group.items.length + ')</span></td>';
     if (!searching) groupRow.addEventListener('click', function(){ toggleOffGroup(key); });
     tb.appendChild(groupRow);
     if (isCollapsed) return;
     group.items.forEach(function(o) {
       var oid = o.id;
       var scadStile = offPromoScadStile(o.scad_promo);
+      var condRiass = offCondRiassunto(o);
       var row = document.createElement('tr');
       row.style.borderBottom = '1px solid #f0f0f0';
       row.innerHTML =
@@ -7742,6 +7864,7 @@ function renderOfferte() {
           '<option value="no"' + (o.bollweb==='no'?' selected':'') + '>❌ No</option>' +
         '</select></td>' +
         '<td style="padding:6px 8px"><input type="date" value="' + (o.scad_promo||'') + '" data-id="' + oid + '" style="font-size:11px;padding:3px 6px;border:1px solid ' + scadStile.border + ';border-radius:4px;width:128px;font-family:Arial;background:' + scadStile.bg + ';color:' + scadStile.color + ';font-weight:' + (scadStile.bold?'700':'400') + '" class="off-scadpromo-input" title="' + scadStile.titolo + '"></td>' +
+        '<td style="padding:6px 8px;white-space:nowrap"><button data-id="' + oid + '" class="off-cond-btn" style="' + (condRiass ? 'background:#EAF6EE;color:#1B7A3D;border:1px solid #B7E4C7' : 'background:#F3F3F3;color:#888;border:1px solid #ddd') + ';border-radius:4px;padding:3px 8px;font-size:11px;cursor:pointer;max-width:210px;overflow:hidden;text-overflow:ellipsis" title="' + escHtml(offCondTooltip(o)) + '">📋 ' + escHtml(condRiass || 'Imposta') + '</button></td>' +
         '<td style="padding:6px 8px"><input type="text" value="' + (o.note||'').replace(/"/g,'&quot;') + '" placeholder="Note libere..." data-id="' + oid + '" style="font-size:11px;padding:3px 8px;border:1px solid #ddd;border-radius:4px;width:140px;font-family:Arial" class="off-note-input"></td>' +
         '<td style="padding:6px 8px;white-space:nowrap">' +
           '<button data-id="' + oid + '" class="off-rinnovo-btn" style="' + (o.rinnovo_id ? 'background:#EAF6EE;color:#1B7A3D;border:1px solid #B7E4C7' : 'background:#F3F3F3;color:#888;border:1px solid #ddd') + ';border-radius:4px;padding:3px 8px;font-size:12px;cursor:pointer;margin-right:5px" title="' + (o.rinnovo_id ? 'Rinnovo automatico attivo — clicca per modificare' : 'Imposta rinnovo automatico dopo la scadenza') + '">🔄' + (o.rinnovo_id ? ' attivo' : '') + '</button>' +
@@ -7785,6 +7908,9 @@ function renderOfferte() {
       row.querySelector('.off-rinnovo-btn').addEventListener('click', function(){
         apriRinnovoOfferta(oid);
       });
+      row.querySelector('.off-cond-btn').addEventListener('click', function(){
+        apriCondizioniOfferta(oid);
+      });
       row.querySelector('.off-note-input').addEventListener('change', function(){
         modificaNoteOfferta(oid, this.value); saveOfferte(); showToast('Note aggiornate ✓');
       });
@@ -7804,6 +7930,190 @@ function offPromoScadStile(scad_promo) {
   if (d <= 7) return { bg:'#FCEBEB', border:'#F7C1C1', color:'#791F1F', bold:true, titolo:'Promo in scadenza: ' + (d===0?'oggi':'tra '+d+' gg') };
   if (d <= 30) return { bg:'#FEF3E2', border:'#F4D9A0', color:'#633806', bold:true, titolo:'Promo in scadenza tra ' + d + ' gg' };
   return { bg:'#fff', border:'#ddd', color:'#333', bold:false, titolo:'' };
+}
+
+/* ===== CONDIZIONI OFFERTA: DURATA, ONERI DI RECESSO, PREZZO "SE GIÀ CLIENTE" ===== */
+function offNormPenali(arr) {
+  return (arr || []).map(function(x) {
+    return { mesi: parseInt(x.mesi, 10) || 0, euro: String(x.euro == null ? '' : x.euro).trim() };
+  }).filter(function(x) { return x.mesi > 0 && x.euro !== ''; })
+    .sort(function(a, b) { return a.mesi - b.mesi; });
+}
+
+function offEtichettaTermine(mesi) {
+  return (mesi % 12 === 0) ? ('entro il ' + (mesi / 12) + '° anno') : ('entro ' + mesi + ' mesi');
+}
+
+function offPenaliTesto(penali) {
+  var p = offNormPenali(penali);
+  if (!p.length) return '';
+  return p.map(function(x) { return x.euro + ' € ' + offEtichettaTermine(x.mesi); }).join(' · ');
+}
+
+function offCondRiassunto(o) {
+  var parti = [];
+  if (o.durata_mesi) parti.push(o.durata_mesi + ' mesi');
+  var pen = offNormPenali(o.penali);
+  if (pen.length) parti.push('penali ' + pen.map(function(x) { return x.euro; }).join('/') + ' €');
+  if (o.prezzo_cliente) parti.push('cliente ' + o.prezzo_cliente);
+  return parti.join(' · ');
+}
+
+function offCondTooltip(o) {
+  var r = offCondRiassunto(o);
+  if (!r) return 'Imposta durata, oneri di recesso e prezzo se già cliente';
+  return 'Durata: ' + (o.durata_mesi ? o.durata_mesi + ' mesi' : '—') +
+    '\nOneri recesso: ' + (offPenaliTesto(o.penali) || '—') +
+    '\nPrezzo se già cliente: ' + (o.prezzo_cliente || '—') + '\n(clicca per modificare)';
+}
+
+// Penale che si pagherebbe recedendo oggi, in base a data attivazione/inizio e scaglioni dell'offerta
+function penaleAttualeRec(rec) {
+  if (!rec) return null;
+  var pen = offNormPenali(rec.penali);
+  if (!pen.length) return null;
+  var start = rec.data_attivazione || rec.data_inizio || rec.inizio;
+  if (!start) return null;
+  var d = new Date(start);
+  if (isNaN(d.getTime())) return null;
+  var oggi = new Date();
+  var mesi = (oggi.getFullYear() - d.getFullYear()) * 12 + (oggi.getMonth() - d.getMonth());
+  if (oggi.getDate() < d.getDate()) mesi--;
+  if (mesi < 0) mesi = 0;
+  for (var i = 0; i < pen.length; i++) {
+    if (mesi < pen[i].mesi) return { euro: pen[i].euro, mesi: mesi, nessuna: false };
+  }
+  return { euro: '0', mesi: mesi, nessuna: true };
+}
+
+function penaleAttualeLabel(rec) {
+  var x = penaleAttualeRec(rec);
+  if (!x) return '';
+  return x.nessuna ? 'nessuna (scaglioni terminati)' : (x.euro + ' €');
+}
+
+var _condOffertaId = null;
+
+function apriCondizioniOfferta(id) {
+  var o = offerte.find(function(x) { return x.id === id; });
+  if (!o) return;
+  _condOffertaId = id;
+  document.getElementById('cond_off_nome').textContent = (o.fornitore ? o.fornitore + ' – ' : '') + o.nome;
+  document.getElementById('cond_off_durata').value = o.durata_mesi || '';
+  document.getElementById('cond_off_prezzo_cliente').value = o.prezzo_cliente || '';
+  var pen = offNormPenali(o.penali);
+  if (!pen.length) pen = [{mesi: 12, euro: ''}, {mesi: 24, euro: ''}, {mesi: 36, euro: ''}];
+  condRenderPenali(pen);
+  document.getElementById('condizioniOffertaModal').classList.add('open');
+}
+
+function condRenderPenali(pen) {
+  var box = document.getElementById('cond_off_penali');
+  var st = 'font-size:13px;padding:6px 8px;border:1px solid #ddd;border-radius:6px;box-sizing:border-box';
+  box.innerHTML = pen.map(function(x, i) {
+    return '<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">' +
+      '<span style="font-size:12px;color:#555">entro</span>' +
+      '<input type="number" class="cond-pen-mesi" min="1" step="1" value="' + escHtml(String(x.mesi || '')) + '" style="' + st + ';width:70px">' +
+      '<span style="font-size:12px;color:#555">mesi →</span>' +
+      '<input type="number" class="cond-pen-euro" min="0" step="0.01" value="' + escHtml(String(x.euro == null ? '' : x.euro)) + '" placeholder="€" style="' + st + ';width:90px">' +
+      '<span style="font-size:12px;color:#555">€</span>' +
+      '<button type="button" onclick="condDelRiga(' + i + ')" style="background:#FCEBEB;color:#791F1F;border:none;border-radius:4px;padding:3px 8px;font-size:11px;cursor:pointer;margin-left:auto">✕</button>' +
+      '</div>';
+  }).join('');
+}
+
+function condLeggiPenali() {
+  var m = document.querySelectorAll('#cond_off_penali .cond-pen-mesi');
+  var e = document.querySelectorAll('#cond_off_penali .cond-pen-euro');
+  var out = [];
+  for (var i = 0; i < m.length; i++) out.push({ mesi: m[i].value, euro: e[i].value });
+  return out;
+}
+
+function condAddRiga() {
+  var pen = condLeggiPenali();
+  var ultimo = pen.length ? (parseInt(pen[pen.length - 1].mesi, 10) || 0) : 0;
+  pen.push({ mesi: ultimo + 12, euro: '' });
+  condRenderPenali(pen);
+}
+
+function condDelRiga(i) {
+  var pen = condLeggiPenali();
+  pen.splice(i, 1);
+  condRenderPenali(pen);
+}
+
+function salvaCondizioniOfferta() {
+  var o = offerte.find(function(x) { return x.id === _condOffertaId; });
+  if (!o) return;
+  var dur = parseInt(document.getElementById('cond_off_durata').value, 10);
+  o.durata_mesi = dur > 0 ? String(dur) : '';
+  o.prezzo_cliente = document.getElementById('cond_off_prezzo_cliente').value.trim();
+  o.penali = offNormPenali(condLeggiPenali());
+  saveOfferte();
+  document.getElementById('condizioniOffertaModal').classList.remove('open');
+  renderOfferte();
+  showToast('Condizioni offerta salvate ✓');
+}
+
+// --- Scheda cliente: POD/PDR ---
+function podImpostaDurata(i, val) {
+  var sel = document.getElementById('pod_durata_' + i);
+  if (!sel || !val) return;
+  var esiste = false;
+  for (var k = 0; k < sel.options.length; k++) { if (sel.options[k].value === val) esiste = true; }
+  if (!esiste) {
+    var opt = document.createElement('option');
+    opt.value = val; opt.textContent = val + ' mesi';
+    sel.appendChild(opt);
+  }
+  sel.value = val;
+}
+
+function podAggiornaGiaCliente(i) {
+  var p = tmpPods[i];
+  var wrap = document.getElementById('pod_giacl_wrap_' + i);
+  if (!wrap) return;
+  wrap.style.display = p.prezzo_cliente_off ? '' : 'none';
+  var chk = document.getElementById('pod_giacl_chk_' + i);
+  if (chk) chk.checked = !!p.gia_cliente;
+  var txt = document.getElementById('pod_giacl_txt_' + i);
+  if (txt) txt.textContent = '✅ Già cliente del fornitore → prezzo ' + (p.prezzo_cliente_off || '') + ' (invece di ' + (p.prezzo_std || '') + ')';
+}
+
+function podGiaCliente(i, on) {
+  var p = tmpPods[i];
+  p.gia_cliente = !!on;
+  var nuovo = on ? p.prezzo_cliente_off : p.prezzo_std;
+  if (nuovo) {
+    p.prezzo = nuovo;
+    var el = document.getElementById('pod_prezzo_' + i);
+    if (el) el.value = nuovo;
+    updatePodSummary(i);
+  }
+}
+
+// --- Scheda cliente: servizi telefonia ---
+function srvCalcScadenza(i) {
+  var sv = tmpServizi[i];
+  if (!sv || sv.tipo !== 'tel' || !sv.inizio || !sv.durata) return;
+  var m = parseInt(sv.durata, 10);
+  if (!(m > 0)) return;
+  var d = new Date(sv.inizio);
+  if (isNaN(d.getTime())) return;
+  d.setMonth(d.getMonth() + m);
+  var iso = d.toISOString().slice(0, 10);
+  sv.scadenza = iso;
+  var el = document.getElementById('srv_scad_' + i);
+  if (el) el.value = iso;
+}
+
+function srvGiaCliente(i, on) {
+  var sv = tmpServizi[i];
+  sv.gia_cliente = !!on;
+  var nuovo = on ? sv.prezzo_cliente_off : sv.prezzo_std;
+  if (nuovo) sv.tel_prezzo_fisso = nuovo;
+  renderServiziList();
 }
 
 // Aggiorna un campo generico di un'offerta e salva
@@ -7918,7 +8228,22 @@ function applicaOffertaPod(podIdx, offertaId) {
   if (prezzoEl) prezzoEl.value = o.prezzo;
   if (pcvEl) pcvEl.value = o.pcv || '';
   if (nomeEl) nomeEl.value = o.nome;
-  showToast('Offerta applicata: ' + o.nome + (o.pcv ? ' (PCV ' + o.pcv + ')' : ''));
+  // Condizioni collegate all'offerta: durata, oneri di recesso, prezzo "se già cliente"
+  var pp = tmpPods[podIdx];
+  pp.prezzo_std = o.prezzo;
+  pp.prezzo_cliente_off = o.prezzo_cliente || '';
+  pp.gia_cliente = false;
+  pp.penali = offNormPenali(o.penali);
+  pp.penali_txt = offPenaliTesto(o.penali);
+  var penEl = document.getElementById('pod_penali_' + podIdx);
+  if (penEl) penEl.value = pp.penali_txt;
+  if (o.durata_mesi) {
+    pp.durata = String(o.durata_mesi);
+    podImpostaDurata(podIdx, pp.durata);
+    calcolaScadenzaPod(podIdx);
+  }
+  podAggiornaGiaCliente(podIdx);
+  showToast('Offerta applicata: ' + o.nome + (o.pcv ? ' (PCV ' + o.pcv + ')' : '') + (o.durata_mesi ? ' · ' + o.durata_mesi + ' mesi' : '') + (pp.penali_txt ? ' · penali compilate' : ''));
 }
 
 function applicaOffertaServizio(idx, offertaId) {
@@ -7932,6 +8257,14 @@ function applicaOffertaServizio(idx, offertaId) {
   // Idem come per i POD: memorizza il collegamento all'offerta a listino per i rinnovi automatici
   tmpServizi[idx].offertaId = o.id;
   tmpServizi[idx].offerta_promo_scad = o.scad_promo || '';
+  // Condizioni collegate all'offerta: durata, oneri di recesso, prezzo "se già cliente"
+  var sv = tmpServizi[idx];
+  sv.prezzo_std = o.prezzo;
+  sv.prezzo_cliente_off = o.prezzo_cliente || '';
+  sv.gia_cliente = false;
+  sv.penali = offNormPenali(o.penali);
+  sv.penali_txt = offPenaliTesto(o.penali);
+  if (o.durata_mesi) { sv.durata = String(o.durata_mesi); srvCalcScadenza(idx); }
   renderServiziList();
   showToast('Offerta applicata: ' + o.nome);
 }
@@ -8021,6 +8354,10 @@ function aggiornaTestoListinoWa() {
     righe.push('🏢 *' + (o.fornitore||'—') + '* – ' + o.nome);
     var prezzoLine = '💶 ' + o.prezzo + (o.pcv ? ' + PCV ' + o.pcv : '');
     righe.push(prezzoLine);
+    if (o.prezzo_cliente) righe.push('🤝 Se già cliente: ' + o.prezzo_cliente);
+    if (o.durata_mesi) righe.push('⏱ Durata: ' + o.durata_mesi + ' mesi');
+    var _pt = offPenaliTesto(o.penali);
+    if (_pt) righe.push('⚠️ Recesso anticipato: ' + _pt);
     if (o.sconto_euro) righe.push('🎁 Sconto € ' + o.sconto_euro);
     if (o.sconto_perc) righe.push('🎁 Sconto ' + o.sconto_perc + '%');
     var cond = [];
@@ -8730,9 +9067,9 @@ function renderRicontr() {
       +'<td>'+apptHtml+'</td>'
       +'<td style="font-size:10px;color:#555">'+(RC_CANALE_LABEL[r.canale]||r.canale||'—')+'</td>'
       +'<td style="font-size:11px;color:#555;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="'+escHtml(r.note||'')+'">'+escHtml(r.note||'')+'</td>'
-      +'<td style="white-space:nowrap">'
-      +'<button class="btn btn-secondary" style="padding:2px 7px;font-size:11px" onclick="editRicontr('+realIdx+')" title="Modifica">✏️</button> '
-      +'<button class="btn btn-danger" style="padding:2px 7px;font-size:11px" onclick="delRicontr('+realIdx+')" title="Elimina">🗑</button>'
+      +'<td style="white-space:nowrap;overflow:visible;padding:10px 6px">'
+      +'<button class="btn btn-secondary" style="padding:2px 5px;font-size:11px" onclick="editRicontr('+realIdx+')" title="Modifica">✏️</button> '
+      +'<button class="btn btn-danger" style="padding:2px 5px;font-size:11px" onclick="delRicontr('+realIdx+')" title="Elimina">🗑</button>'
       +'</td>'
       +'</tr>';
   }).join('');
@@ -8804,6 +9141,7 @@ function delRicontr(idx) {
   saveRicontrData();
   renderRicontr();
   updateRicontrBadge();
+  renderTable();
   showToast('Voce eliminata ✓');
 }
 
@@ -8832,6 +9170,8 @@ function saveRicontr() {
   document.getElementById('rcModal').classList.remove('open');
   renderRicontr();
   updateRicontrBadge();
+  renderTable();
+  if (viewingId != null) { var _rcr = data.find(function(x){ return String(x.id) === String(viewingId); }); if (_rcr) renderDetailRicontr(_rcr); }
   showToast('Salvato ✓');
 }
 
@@ -8851,6 +9191,126 @@ function rcAutocompila() {
       document.getElementById('rc_fornitore').value = forn;
     }
   }
+}
+
+/* ===== AVVISO "GIÀ CONTATTATO PER RICONTRATTUALIZZAZIONE" =====
+   Unisce tre fonti: il registro nella scheda cliente, l'invio guidato dei promemoria
+   e le voci del pannello Ricontrattualizzazioni. Serve a non rimandare lo stesso messaggio. */
+var RC_AVVISO_GIORNI = 30; // entro quanti giorni dall'ultimo contatto compare l'avviso "non rimandare"
+var RC_MSG_KEYS = ['rinnovo_wa','rinnovo_email','rinnovo_invito','avviso_scadenza_libero','offerta_conveniente','offerta_risparmio','offerta_cambio_anticipato','offerta_confronto'];
+var RC_STATI_CONTATTATO = ['mess_inviato','chiamata_effettuata','da_richiamare','in_attesa','appuntamento','non_interessato','accantonato'];
+
+function rcOggiLocale() {
+  var d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+function getContattoRicontr(r) {
+  if (!r) return null;
+  var cand = [];
+  if (r.ricontr_ultimo_contatto) cand.push({data:r.ricontr_ultimo_contatto, canale:r.ricontr_ultimo_canale||'', msg:r.ricontr_ultimo_msg||'', fonte:'scheda'});
+  if (r.promemoria_scadenza_ultimo_invio) cand.push({data:r.promemoria_scadenza_ultimo_invio, canale:'whatsapp', msg:'Avviso scadenza', fonte:'invio'});
+  var k = (r.nome||'').trim().toLowerCase();
+  (ricontrData||[]).forEach(function(x) {
+    if ((x.nome||'').trim().toLowerCase() !== k) return;
+    if (RC_STATI_CONTATTATO.indexOf(x.stato) < 0 || !x.data_contatto) return;
+    cand.push({data:x.data_contatto, canale:x.canale||'', msg:'', fonte:'ricontr', stato:x.stato});
+  });
+  if (!cand.length) return null;
+  cand.sort(function(a,b){ return String(b.data).localeCompare(String(a.data)); });
+  var c = cand[0];
+  var dd = daysDiff(c.data);
+  c.giorni = (dd === null) ? 0 : Math.max(0, -dd);
+  c.recente = c.giorni <= RC_AVVISO_GIORNI;
+  return c;
+}
+
+function rcQuandoLabel(c) {
+  return fmtDate(c.data) + (c.giorni === 0 ? ' (oggi)' : ' (' + c.giorni + ' giorn' + (c.giorni === 1 ? 'o' : 'i') + ' fa)');
+}
+
+function rcRegistraContatto(id, canale, msgLabel, silenzioso) {
+  var r = data.find(function(x){ return String(x.id) === String(id); });
+  if (!r) return;
+  r.ricontr_ultimo_contatto = rcOggiLocale();
+  r.ricontr_ultimo_canale = canale || '';
+  r.ricontr_ultimo_msg = msgLabel || '';
+  saveCliente(r);
+  renderTable();
+  if (String(viewingId) === String(r.id)) renderDetailRicontr(r);
+  if (!silenzioso) showToast('📩 Contatto registrato: per ' + RC_AVVISO_GIORNI + ' giorni comparirà l\'avviso "non rimandare"');
+}
+
+function rcRimuoviContatto(id) {
+  var r = data.find(function(x){ return String(x.id) === String(id); });
+  if (!r) return;
+  if (!confirm('Rimuovere la registrazione del contatto per ricontrattualizzazione di ' + r.nome + '?')) return;
+  delete r.ricontr_ultimo_contatto;
+  delete r.ricontr_ultimo_canale;
+  delete r.ricontr_ultimo_msg;
+  delete r.promemoria_scadenza_ultimo_invio;
+  saveCliente(r);
+  renderTable();
+  renderDetailRicontr(r);
+  showToast('Registrazione rimossa ✓');
+}
+
+function rcApriVoceRicontr(id) {
+  var r = data.find(function(x){ return String(x.id) === String(id); });
+  if (!r) return;
+  var k = (r.nome||'').trim().toLowerCase();
+  var idx = -1;
+  ricontrData.forEach(function(x, i){ if ((x.nome||'').trim().toLowerCase() === k) idx = i; });
+  closeDetail();
+  setTab('ricontr', document.getElementById('nav_ricontr'));
+  if (idx >= 0) editRicontr(idx); else { openAddRicontr(); document.getElementById('rc_nome').value = r.nome; rcAutocompila(); }
+}
+
+// Se il cliente è stato contattato da poco, chiede conferma prima di rimandare un messaggio di rinnovo/offerta
+function rcConfermaReinvio(r, chiave) {
+  if (RC_MSG_KEYS.indexOf(chiave) < 0) return true;
+  var c = getContattoRicontr(r);
+  if (!c || !c.recente) return true;
+  return confirm('⚠️ Hai già contattato ' + r.nome + ' per la ricontrattualizzazione il ' + rcQuandoLabel(c) + (c.canale ? ' via ' + (RC_CANALE_LABEL[c.canale] || c.canale) : '') + '.\n\nVuoi rimandare comunque il messaggio?');
+}
+
+function renderDetailRicontr(r) {
+  var el = document.getElementById('d_ricontr');
+  if (!el || !r) return;
+  var bs = 'font-size:11px;padding:3px 9px;border-radius:6px;border:1px solid #E0B868;background:#fff;color:#6B4800;cursor:pointer;font-family:inherit;font-weight:600';
+  var reg = [['whatsapp','💬 WhatsApp'],['chiamata','📞 Chiamata'],['sms','📱 SMS'],['email','📧 Email']].map(function(x){
+    return '<button type="button" style="' + bs + '" onclick="rcRegistraContatto(\'' + r.id + '\',\'' + x[0] + '\')">' + x[1] + '</button>';
+  }).join(' ');
+  var c = getContattoRicontr(r);
+  if (!c) {
+    el.innerHTML = '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#F7F4EE;border:1px dashed #D8CDB4;border-radius:8px;padding:6px 10px;margin:0 0 8px;font-size:12px;color:#7a6a48">'
+      + '<span>📩 Nessun contatto per ricontrattualizzazione registrato.</span><span style="margin-left:auto;display:flex;gap:4px;flex-wrap:wrap;align-items:center"><span style="font-size:11px">Segna contattato:</span>' + reg + '</span></div>';
+    return;
+  }
+  var canale = c.canale ? ' via ' + escHtml(RC_CANALE_LABEL[c.canale] || c.canale) : '';
+  var extra = c.msg ? ' · ' + escHtml(c.msg) : '';
+  var azioni = (c.fonte === 'ricontr')
+    ? '<button type="button" style="' + bs + '" onclick="rcApriVoceRicontr(\'' + r.id + '\')">🔄 Apri in Ricontrattualizzazioni</button>'
+    : '<button type="button" style="' + bs + '" onclick="rcRimuoviContatto(\'' + r.id + '\')" title="Se l\'hai registrato per errore">✕ Rimuovi</button>';
+  if (c.recente) {
+    el.innerHTML = '<div style="background:#FFF1D6;border:1px solid #F0B84A;border-radius:8px;padding:8px 12px;margin:0 0 8px">'
+      + '<div style="font-size:13px;font-weight:700;color:#7A4300">⚠️ Già contattato per la ricontrattualizzazione — NON rimandare il messaggio</div>'
+      + '<div style="font-size:12px;color:#6B4800;margin-top:2px">Ultimo contatto: <b>' + rcQuandoLabel(c) + '</b>' + canale + extra + '</div>'
+      + '<div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-top:6px">' + azioni
+      + '<span style="margin-left:auto;font-size:11px;color:#6B4800">Nuovo contatto:</span>' + reg + '</div></div>';
+  } else {
+    el.innerHTML = '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#F4F4F0;border:1px solid #DDD8CC;border-radius:8px;padding:6px 10px;margin:0 0 8px;font-size:12px;color:#5a5340">'
+      + '<span>📩 Ultimo contatto per ricontrattualizzazione: <b>' + rcQuandoLabel(c) + '</b>' + canale + extra + '</span>'
+      + '<span style="margin-left:auto;display:flex;gap:4px;flex-wrap:wrap;align-items:center">' + azioni + reg + '</span></div>';
+  }
+}
+
+function rcBadgeRiga(r) {
+  var c = getContattoRicontr(r);
+  if (!c || !c.recente) return '';
+  var d = new Date(c.data);
+  var breve = String(d.getDate()).padStart(2,'0') + '/' + String(d.getMonth()+1).padStart(2,'0');
+  return '<span title="Già contattato per la ricontrattualizzazione il ' + rcQuandoLabel(c) + ' — non rimandare il messaggio" style="font-size:9px;background:#FFE9C2;color:#7A4300;border:1px solid #F0B84A;border-radius:10px;padding:1px 5px;font-weight:700">📩 ricontr. ' + breve + '</span>';
 }
 
 function updateRicontrBadge() {
@@ -10218,6 +10678,13 @@ const MSGS = {
       return 'Ciao ' + primoNome + '!\nper andare avanti con la pratica *' + (b ? b.tipo : '[tipo pratica]') + '* avremmo bisogno di questi documenti:\n\n• [DOCUMENTO 1]\n• [DOCUMENTO 2]\n• [DOCUMENTO 3]\n\nMandali pure qui su WhatsApp o all\'indirizzo [EMAIL] entro il [DATA LIMITE].\n\nGrazie mille, ci vediamo presto! 😊\n\nUn caro saluto da Carmen e Emanuele 🌿\n*Professione Tutela Utenze* — Largo Guglielmo Marconi, 8/A — Valenzano';
     }
   },
+  rimborso_richiesto: {
+    label: '💶 Rimborso richiesto',
+    tpl: function(r, b) {
+      const primoNome = (r.nome||'').split(' ')[0];
+      return 'Ciao ' + primoNome + '!\nti confermiamo che abbiamo richiesto per te un *rimborso di € [IMPORTO]* per la pratica *' + (b ? b.tipo : '[tipo pratica]') + '* con *' + (b ? (b.fornitore||r.fornitore||'-') : r.fornitore||'-') + '*.\n\n🔖 N. pratica: ' + (b ? (b.ticket||'-') : '-') + '\n📅 Richiesto il: ' + fmtDate(new Date().toISOString().slice(0,10)) + '\n\nTi aggiorneremo non appena il fornitore conferma i tempi di accredito. Siamo qui per tutelarti! 💪\n\nUn caro saluto da Carmen e Emanuele 🌿\n*Professione Tutela Utenze* — Largo Guglielmo Marconi, 8/A — Valenzano';
+    }
+  },
   avviso_scadenza_libero: {
     label: '✏️ Avviso scadenza libero (WhatsApp)',
     tpl: function(r) {
@@ -10480,7 +10947,7 @@ function openMessages(begaIdx) {
   btns.push('<button class="btn btn-secondary" style="font-size:11px;padding:5px 10px;background:#FDEAF5;color:#9C1D6E;border-color:#F0B8DA" onclick="selectMsg(\'auguri_compleanno_wa\', -1)">'+MSGS['auguri_compleanno_wa'].label+'</button>');
   if (begas.length) {
     btns.push('<div style="width:100%;font-size:10px;color:#888;font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-top:4px">Pratiche</div>');
-    ['bega_presa','bega_evasa','bega_aggiornamento','bega_documenti','richiesta_recensione_google_wa'].forEach(k => {
+    ['bega_presa','bega_evasa','bega_aggiornamento','bega_documenti','rimborso_richiesto','richiesta_recensione_google_wa'].forEach(k => {
       const idx = begas.length === 1 ? 0 : -1;
       btns.push('<button class="btn btn-orange" style="font-size:11px;padding:5px 10px" onclick="selectMsg(\''+k+'\', '+idx+')">'+MSGS[k].label+'</button>');
     });
@@ -10521,6 +10988,15 @@ function selectMsg(key, begaIdx) {
   const podSelectEl = document.getElementById('msg_pod_select');
   msgPodIdx = (showPodSel && podSelectEl) ? parseInt(podSelectEl.value, 10) : -1;
   const podSel = (msgPodIdx >= 0) ? (r.pods||[])[msgPodIdx] : null;
+  if ((key === 'appuntamento_tecnico_wa' || key === 'appuntamento_tecnico_domani_wa')) {
+    const podPerTecnico = podSel || (r.pods||[]).find(p=>p.appuntamento_tecnico_data);
+    if (podPerTecnico) {
+      const tDateEl = document.getElementById('msg_tecnico_date');
+      const tOraEl = document.getElementById('msg_tecnico_ora');
+      if (tDateEl && !tDateEl.value && podPerTecnico.appuntamento_tecnico_data) tDateEl.value = podPerTecnico.appuntamento_tecnico_data;
+      if (tOraEl && !tOraEl.value && podPerTecnico.appuntamento_tecnico_fascia) tOraEl.value = podPerTecnico.appuntamento_tecnico_fascia;
+    }
+  }
   document.getElementById('msg_text').value = msg.tpl(r, b, podSel);
   document.getElementById('msg_preview_wrap').style.display = 'block';
 }
@@ -11050,6 +11526,7 @@ function vademecumUpdateCampo(forn, campo, val) {
 }
 
 function sendWA() {
+  if (!rcConfermaReinvio(msgRecord, currentMsgKey)) return;
   const t = encodeURIComponent(document.getElementById('msg_text').value);
   const tel = (msgRecord.tel||'').replace(/\s/g,'');
   if (tel && tel.length > 5) {
@@ -11057,9 +11534,11 @@ function sendWA() {
   } else {
     window.open('https://wa.me/?text=' + t, '_blank');
   }
+  if (RC_MSG_KEYS.indexOf(currentMsgKey) >= 0) rcRegistraContatto(msgRecord.id, 'whatsapp', (MSGS[currentMsgKey]||{}).label || '');
 }
 
 function sendEmail() {
+  if (!rcConfermaReinvio(msgRecord, currentMsgKey)) return;
   const lines = document.getElementById('msg_text').value.split('\n');
   const subj = lines[0].startsWith('Oggetto:') ? lines[0].replace('Oggetto:','').trim() : ('Comunicazione — ' + (msgRecord.nome||''));
   const body = lines[0].startsWith('Oggetto:') ? lines.slice(1).join('\n') : lines.join('\n');
@@ -11068,6 +11547,7 @@ function sendEmail() {
   // Apre Gmail nel browser con tutto precompilato
   const gmailUrl = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(email) + '&su=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body);
   window.open(gmailUrl, '_blank');
+  if (RC_MSG_KEYS.indexOf(currentMsgKey) >= 0) rcRegistraContatto(msgRecord.id, 'email', (MSGS[currentMsgKey]||{}).label || '');
 }
 
 /* ===== INVIO MULTIPLO PROMEMORIA SCADENZE =====
@@ -11119,9 +11599,11 @@ function renderInvioMultiploLista() {
     var r = x.r, g = x.giorni;
     var haTel = r.tel && r.tel.trim().length > 4;
     var quando = g < 0 ? 'scaduto da '+Math.abs(g)+' gg' : (g === 0 ? 'OGGI' : 'tra '+g+' gg');
-    var giaInviato = r.promemoria_scadenza_ultimo_invio ? '<span style="color:#27500A;font-size:10px">✓ inviato il '+fmtDate(r.promemoria_scadenza_ultimo_invio)+'</span>' : '';
+    var cRc = getContattoRicontr(r);
+    var giaInviato = cRc ? '<span style="color:'+(cRc.recente?'#B45309':'#27500A')+';font-size:10px;font-weight:'+(cRc.recente?'700':'400')+'">'+(cRc.recente?'⚠ già contattato il ':'✓ contattato il ')+rcQuandoLabel(cRc)+'</span>' : '';
+    var daSaltare = !!(cRc && cRc.recente);
     return '<label style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px solid #eee;font-size:12px'+(haTel?'':';opacity:.5')+'">'
-      + '<input type="checkbox" class="im-check" value="'+r.id+'" '+(haTel?'checked':'disabled')+' onchange="aggiornaContatoreIM()">'
+      + '<input type="checkbox" class="im-check" value="'+r.id+'" '+(haTel?(daSaltare?'':'checked'):'disabled')+' onchange="aggiornaContatoreIM()">'
       + '<span style="flex:1"><strong>'+escHtml(r.nome)+'</strong> — '+(TIPOLABEL[r.tipo]||r.tipo)+' · '+escHtml(r.fornitore||'-')+' '+giaInviato+'</span>'
       + '<span style="color:#888">'+fmtDate(r.scadenza)+' ('+quando+')</span>'
       + (haTel?'':'<span style="color:#C0392B;font-size:10px;margin-left:4px">no tel.</span>')
@@ -11156,7 +11638,9 @@ function renderImStep() {
   var r = imQueue[imIndex];
   var msg = MSGS[imTemplateKey];
   var testo = msg.tpl(r);
-  wrap.innerHTML = '<div style="font-size:11px;color:#888;margin-bottom:6px">Cliente '+(imIndex+1)+' di '+imQueue.length+'</div>'
+  var cAv = getContattoRicontr(r);
+  var avvisoRc = (cAv && cAv.recente) ? '<div style="background:#FFF1D6;border:1px solid #F0B84A;border-radius:8px;padding:6px 10px;margin-bottom:8px;font-size:12px;font-weight:700;color:#7A4300">⚠️ Già contattato il '+rcQuandoLabel(cAv)+' — valuta se saltarlo</div>' : '';
+  wrap.innerHTML = '<div style="font-size:11px;color:#888;margin-bottom:6px">Cliente '+(imIndex+1)+' di '+imQueue.length+'</div>'+avvisoRc
     + '<div style="font-weight:700;font-size:14px;margin-bottom:8px">'+escHtml(r.nome)+' <span style="font-weight:400;color:#888;font-size:12px">— '+escHtml(r.tel||'senza telefono')+'</span></div>'
     + '<textarea id="im_text" style="width:100%;height:200px;font-size:12px;padding:10px;border:1px solid #ddd;border-radius:8px;font-family:Arial,sans-serif;resize:vertical;line-height:1.6">'+testo+'</textarea>'
     + '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">'
@@ -11179,7 +11663,11 @@ function confermaInvioImStep() {
   var rec = data.find(function(x){ return x.id === r.id; });
   if (rec) {
     rec.promemoria_scadenza_ultimo_invio = new Date().toISOString().split('T')[0];
+    rec.ricontr_ultimo_contatto = rcOggiLocale();
+    rec.ricontr_ultimo_canale = 'whatsapp';
+    rec.ricontr_ultimo_msg = (MSGS[imTemplateKey]||{}).label || '';
     saveCliente(rec);
+    renderTable();
   }
   imIndex++;
   renderImStep();
@@ -11335,12 +11823,16 @@ function buildSchedaHtml(r, tipo, now) {
       html += '<div class="pp-sec"><div class="pp-sec-title">⚠️ Utenze con problema fornitore</div>';
       conProblema.forEach(p => {
         const isLuce = p.tipo === 'pod';
-        html += '<div class="pc"><div style="font-weight:700;font-size:12px;margin-bottom:6px;color:#8A1C1C">'+(isLuce?'POD — Luce':'PDR — Gas')+' — ⚠️ Non attivo — problema fornitore in corso</div><div class="pp-grid">';
+        html += '<div class="pc"><div style="font-weight:700;font-size:12px;margin-bottom:6px;color:#8A1C1C">'+(isLuce?'POD — Luce':'PDR — Gas')+' — ⚠️ Non attivo — problema fornitore in corso</div>';
+        if (p.data_attivazione_prevista) html += '<div class="pp-highlight">📅 Nuova data di attivazione prevista: '+fmtDate(p.data_attivazione_prevista)+'</div>';
+        if (p.appuntamento_tecnico_data) html += '<div class="pp-highlight">🔧 Appuntamento tecnico: '+fmtDate(p.appuntamento_tecnico_data)+(p.appuntamento_tecnico_fascia?' — fascia '+p.appuntamento_tecnico_fascia:'')+'</div>';
+        html += '<div class="pp-grid">';
         html += pr('Codice', p.codice);
         html += pr('Fornitore', p.fornitore_entrante || r.fornitore);
         html += pr('Motivo KO', p.problema_fornitore_motivo);
         html += pr('Data apertura problema', fmtDate(p.problema_fornitore_data));
         html += pr('Data prevista attivazione', fmtDate(p.data_attivazione_prevista));
+        if (p.appuntamento_tecnico_data) html += pr('Appuntamento tecnico', fmtDate(p.appuntamento_tecnico_data) + (p.appuntamento_tecnico_fascia ? ' ('+p.appuntamento_tecnico_fascia+')' : ''));
         if (p.data_attivazione) html += pr('Data attivazione', fmtDate(p.data_attivazione));
         html += pr('Prossimo sollecito', fmtDate(p.problema_fornitore_prossimo));
         html += '</div>'+(p.problema_fornitore_note?'<div style="font-size:11px;color:#555;margin-top:6px"><strong>Nota:</strong> '+p.problema_fornitore_note+'</div>':'')+'</div>';
@@ -11353,10 +11845,14 @@ function buildSchedaHtml(r, tipo, now) {
         const isLuce = p.tipo === 'pod';
         const statoLabel = p.problema_fornitore_risolto_data ? '✅ Problema fornitore risolto — in attesa di attivazione' : '⏳ Non ancora attivo';
         const statoColor = p.problema_fornitore_risolto_data ? '#2F5038' : '#6B4800';
-        html += '<div class="pc"><div style="font-weight:700;font-size:12px;margin-bottom:6px;color:'+statoColor+'">'+(isLuce?'POD — Luce':'PDR — Gas')+' — '+statoLabel+'</div><div class="pp-grid">';
+        html += '<div class="pc"><div style="font-weight:700;font-size:12px;margin-bottom:6px;color:'+statoColor+'">'+(isLuce?'POD — Luce':'PDR — Gas')+' — '+statoLabel+'</div>';
+        if (p.data_attivazione_prevista) html += '<div class="pp-highlight">📅 Data di attivazione prevista: '+fmtDate(p.data_attivazione_prevista)+'</div>';
+        if (p.appuntamento_tecnico_data) html += '<div class="pp-highlight">🔧 Appuntamento tecnico: '+fmtDate(p.appuntamento_tecnico_data)+(p.appuntamento_tecnico_fascia?' — fascia '+p.appuntamento_tecnico_fascia:'')+'</div>';
+        html += '<div class="pp-grid">';
         html += pr('Codice', p.codice);
         html += pr('Fornitore', p.fornitore_entrante || r.fornitore);
         html += pr('Data prevista attivazione', fmtDate(p.data_attivazione_prevista));
+        if (p.appuntamento_tecnico_data) html += pr('Appuntamento tecnico', fmtDate(p.appuntamento_tecnico_data) + (p.appuntamento_tecnico_fascia ? ' ('+p.appuntamento_tecnico_fascia+')' : ''));
         html += '</div></div>';
       });
       html += '</div>';
@@ -11392,6 +11888,7 @@ const PRINT_STYLE = `
     .lb{color:#888;min-width:130px;font-size:11px;flex-shrink:0}
     .vl{font-weight:600;font-size:11px;word-break:break-all}
     .pc{background:#f9f9f9;border:1px solid #eee;border-radius:6px;padding:8px;margin-bottom:8px}
+    .pp-highlight{background:#FFF4D6;border:1.5px solid #E0A800;border-radius:6px;padding:8px 10px;margin-bottom:8px;font-size:13px;font-weight:700;color:#6B4800;text-align:center}
     .bc{background:#fff8f0;border:1px solid #f0d9b5;border-radius:6px;padding:10px;margin-bottom:8px}
     .bc.ch{background:#f0fff4;border-color:#b5d9c0}
     .pp-page{page-break-after:always;padding-bottom:20px}
@@ -11529,7 +12026,214 @@ var TICKET_CAT_LABEL = {
   reclami:'⚠️ Reclami'
 };
 
+
+/* ===== TICKET: CAMPI SPECIFICI PER TIPO ===== */
+var _tkDet = {}; // valori dei campi specifici del ticket in modifica
+
+function tkCampiLettura(pfx, srv) {
+  var gas = (srv !== 'luce');
+  var luce = (srv !== 'gas');
+  var f = [{k:pfx+'_data', l:'Data lettura', t:'date'}];
+  if (gas) f.push({k:pfx+'_smc', l:'Lettura gas (Smc)', t:'number', ph:'Es. 1234'});
+  if (luce) {
+    f.push({k:pfx+'_f1', l:'Lettura F1', t:'number', ph:'kWh'});
+    f.push({k:pfx+'_f2', l:'Lettura F2', t:'number', ph:'kWh'});
+    f.push({k:pfx+'_f3', l:'Lettura F3', t:'number', ph:'kWh'});
+  }
+  return f;
+}
+
+function tkDefDettagli(tipo, srv) {
+  tipo = tipo || '';
+  if (tipo === 'Variazione contratto') {
+    return [{title:'Cosa va modificato', multi:{k:'variazioni', opts:[
+      {k:'tel',   l:'Modifica n° di telefono',        ph:'Nuovo numero'},
+      {k:'mail',  l:'Modifica email',                 ph:'Nuova email'},
+      {k:'iban',  l:'Modifica IBAN',                  ph:'Nuovo IBAN'},
+      {k:'indir', l:'Modifica indirizzo di fornitura',ph:'Nuovo indirizzo di fornitura'},
+      {k:'anag',  l:'Modifica dati anagrafici',       ph:'Quali dati (es. nome, CF, residenza...)'},
+      {k:'altro', l:'Altra modifica',                 ph:'Specifica'}
+    ]}}];
+  }
+  if (tipo === 'Voltura' || tipo === 'Subentro/cambio intestatario') {
+    return [{title:'Dati intestatari', fields:[
+      {k:'vt_vecchio_int', l:'Vecchio intestatario', t:'text', ph:'Nome e cognome / ragione sociale'},
+      {k:'vt_nuovo_int',   l:'Nuovo intestatario',   t:'text', ph:'Nome e cognome / ragione sociale'},
+      {k:'vt_vecchio_forn',l:'Vecchio fornitore',    t:'text', ph:'Es. Enel, Edison, Acea...'},
+      {k:'vt_data',        l:'Data decorrenza',      t:'date'}
+    ]}];
+  }
+  if (tipo === 'Preventivo') {
+    var pv = _tkDet.pv_tipo || '';
+    var fl = [{k:'pv_tipo', l:'Tipo di preventivo', t:'select', rerender:true,
+      opts:['Aumento di potenza','Diminuzione di potenza','Spostamento contatore','Altro']}];
+    if (pv === 'Aumento di potenza' || pv === 'Diminuzione di potenza') {
+      fl.push({k:'pv_pot_att', l:'Potenza attuale (kW)',  t:'text', ph:'Es. 3'});
+      fl.push({k:'pv_pot_ric', l:'Potenza richiesta (kW)',t:'text', ph:'Es. 4,5'});
+    }
+    if (pv === 'Spostamento contatore') {
+      fl.push({k:'pv_nuova_pos', l:'Nuova posizione contatore', t:'text', ph:'Es. sul confine, interno...'});
+    }
+    if (pv === 'Altro') {
+      fl.push({k:'pv_altro', l:'Specifica', t:'text'});
+    }
+    return [{title:'Dettagli preventivo', fields:fl}];
+  }
+  if (tipo === 'Aumento/riduzione potenza') {
+    return [{title:'Potenza', fields:[
+      {k:'pv_pot_att', l:'Potenza attuale (kW)',  t:'text', ph:'Es. 3'},
+      {k:'pv_pot_ric', l:'Potenza richiesta (kW)',t:'text', ph:'Es. 4,5'}
+    ]}];
+  }
+  if (tipo === 'Autolettura') {
+    return [{title:'Autolettura', fields:tkCampiLettura('aut', srv)}];
+  }
+  if (tipo === 'Contestazione consumi') {
+    return [
+      {title:'Lettura contestata (in fattura)', fields:[{k:'con_fattura', l:'N° fattura contestata', t:'text'}].concat(tkCampiLettura('con', srv))},
+      {title:'Lettura reale', fields:tkCampiLettura('reale', srv)}
+    ];
+  }
+  if (tipo === 'Lettura stimata') {
+    return [
+      {title:'Lettura stimata', fields:tkCampiLettura('stim', srv)},
+      {title:'Lettura reale', fields:tkCampiLettura('reale', srv)}
+    ];
+  }
+  return [];
+}
+
+function tkDetSet(k, v, rerender) {
+  _tkDet[k] = v;
+  if (rerender) renderTkDettagli();
+}
+
+function tkDetVarToggle(k, on) {
+  var v = _tkDet.variazioni || {};
+  if (on) { if (v[k] === undefined) v[k] = ''; } else { delete v[k]; }
+  _tkDet.variazioni = v;
+  renderTkDettagli();
+}
+
+function tkDetVarSet(k, val) {
+  var v = _tkDet.variazioni || {};
+  v[k] = val;
+  _tkDet.variazioni = v;
+}
+
+function renderTkDettagli() {
+  var wrap = document.getElementById('tk_dettagli_wrap');
+  var box = document.getElementById('tk_dettagli_box');
+  if (!wrap || !box) return;
+  var tipo = (document.getElementById('tk_tipo').value || '');
+  var srv = (document.getElementById('tk_servizio').value || '');
+  var blocks = tkDefDettagli(tipo, srv);
+  if (!blocks.length) { wrap.style.display = 'none'; box.innerHTML = ''; return; }
+  var html = '';
+  blocks.forEach(function(b) {
+    html += '<div style="background:#fff;border:1px solid #E8D8B0;border-radius:8px;padding:8px 10px;margin-bottom:8px">'
+      + '<div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#7a4f00;margin-bottom:8px">📌 ' + escHtml(b.title) + '</div>';
+    if (b.multi) {
+      var cur = _tkDet[b.multi.k] || {};
+      b.multi.opts.forEach(function(o) {
+        var on = (cur[o.k] !== undefined);
+        html += '<div style="margin-bottom:6px">'
+          + '<label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;cursor:pointer;text-transform:none;letter-spacing:0;color:#2C2416">'
+          + '<input type="checkbox" style="width:auto;padding:0" ' + (on ? 'checked ' : '') + 'onchange="tkDetVarToggle(\'' + o.k + '\',this.checked)"> ' + escHtml(o.l) + '</label>'
+          + (on ? '<input type="text" style="width:100%;margin-top:4px;font-size:13px;padding:7px 10px;border:1px solid var(--border);border-radius:6px;font-family:inherit;box-sizing:border-box" placeholder="' + escHtml(o.ph || '') + '" value="' + escHtml(String(cur[o.k] || '')) + '" oninput="tkDetVarSet(\'' + o.k + '\',this.value)">' : '')
+          + '</div>';
+      });
+    } else {
+      html += '<div class="form-grid">';
+      b.fields.forEach(function(f) {
+        var val = (_tkDet[f.k] === undefined) ? '' : String(_tkDet[f.k]);
+        var handler = 'oninput="tkDetSet(\'' + f.k + '\',this.value)" onchange="tkDetSet(\'' + f.k + '\',this.value' + (f.rerender ? ',true' : '') + ')"';
+        var inp;
+        if (f.t === 'select') {
+          inp = '<select ' + handler + '><option value="">-- Seleziona --</option>'
+            + f.opts.map(function(o){ return '<option value="' + escHtml(o) + '"' + (o === val ? ' selected' : '') + '>' + escHtml(o) + '</option>'; }).join('')
+            + '</select>';
+        } else {
+          inp = '<input type="' + (f.t === 'number' ? 'number' : f.t === 'date' ? 'date' : 'text') + '"' + (f.t === 'number' ? ' step="any"' : '')
+            + ' placeholder="' + escHtml(f.ph || '') + '" value="' + escHtml(val) + '" ' + handler + '>';
+        }
+        html += '<div class="form-group"><label>' + escHtml(f.l) + '</label>' + inp + '</div>';
+      });
+      html += '</div>';
+    }
+    html += '</div>';
+  });
+  box.innerHTML = html;
+  wrap.style.display = '';
+}
+
+// Valori da salvare: solo quelli dei campi attualmente visibili per il tipo scelto
+function tkRaccogliDettagli() {
+  var tipo = (document.getElementById('tk_tipo').value || '');
+  var srv = (document.getElementById('tk_servizio').value || '');
+  var out = {};
+  tkDefDettagli(tipo, srv).forEach(function(b) {
+    if (b.multi) {
+      var v = _tkDet[b.multi.k];
+      if (v && Object.keys(v).length) {
+        var o = {}; Object.keys(v).forEach(function(k){ o[k] = String(v[k] || '').trim(); });
+        out[b.multi.k] = o;
+      }
+    } else {
+      b.fields.forEach(function(f) {
+        var v = _tkDet[f.k];
+        if (v !== undefined && String(v).trim() !== '') out[f.k] = String(v).trim();
+      });
+    }
+  });
+  return out;
+}
+
+// Righe leggibili "Etichetta: valore" per un ticket già salvato (card pannello + notifica Telegram)
+function tkDettagliRighe(tk) {
+  var det = tk.dettagli || {};
+  var righe = [];
+  if (!Object.keys(det).length) return righe;
+  var saved = _tkDet;
+  _tkDet = det; // serve a tkDefDettagli per i campi condizionali (es. preventivo)
+  var blocks = tkDefDettagli(tk.tipo, ''); // servizio vuoto = tutti i campi
+  _tkDet = saved;
+  blocks.forEach(function(b) {
+    if (b.multi) {
+      var v = det[b.multi.k] || {};
+      b.multi.opts.forEach(function(o) {
+        if (v[o.k] !== undefined) righe.push(o.l + (v[o.k] ? ': ' + v[o.k] : ''));
+      });
+    } else {
+      b.fields.forEach(function(f) {
+        if (det[f.k] === undefined || det[f.k] === '') return;
+        var val = (f.t === 'date') ? fmtDate(det[f.k]) : det[f.k];
+        righe.push((blocks.length > 1 ? b.title + ' — ' : '') + f.l + ': ' + val);
+      });
+    }
+  });
+  return righe;
+}
+
+function tkAggiornaMailWrap() {
+  var w = document.getElementById('tk_mail_wrap');
+  if (!w) return;
+  var c = (document.getElementById('tk_canale').value || '');
+  var m = document.getElementById('tk_mail_invio');
+  w.style.display = (c.indexOf('Mail') === 0 || (m && m.value.trim())) ? '' : 'none';
+  var dl = document.getElementById('tk_mail_list');
+  if (dl) {
+    var seen = {}, opts = '';
+    (ticketData || []).forEach(function(t) {
+      var e = (t.mail_invio || '').trim();
+      if (e && !seen[e.toLowerCase()]) { seen[e.toLowerCase()] = 1; opts += '<option value="' + escHtml(e) + '">'; }
+    });
+    dl.innerHTML = opts;
+  }
+}
+
 function tkTipoChange() {
+  renderTkDettagli();
   var tipo = document.getElementById('tk_tipo').value;
   if (tipo && tipo.indexOf('Fattura da verificare') !== -1) {
     var scadEl = document.getElementById('tk_scadenza');
@@ -11560,25 +12264,28 @@ function aggiornaCodiceTicketLabel() {
   var c = cfg[servizio] || { l: '🔌 Codice identificativo', p: 'Es. POD/PDR, n° linea, n° polizza...' };
   if (label) label.textContent = c.l;
   if (input) input.placeholder = c.p;
+  renderTkDettagli();
 }
 
 function aggiornaTipiTicket(selectedTipo) {
   var cat = document.getElementById('tk_categoria').value;
   var sel = document.getElementById('tk_tipo');
   sel.innerHTML = '<option value="">-- Seleziona tipo --</option>';
-  if (!cat || !TICKET_CATEGORIE[cat]) return;
+  if (!cat || !TICKET_CATEGORIE[cat]) { renderTkDettagli(); return; }
   TICKET_CATEGORIE[cat].forEach(function(t) {
     var opt = document.createElement('option');
     opt.value = t; opt.textContent = t;
     if (selectedTipo && t === selectedTipo) opt.selected = true;
     sel.appendChild(opt);
   });
+  renderTkDettagli();
 }
 
 function setTkCanale(btn) {
   document.querySelectorAll('.tk-canale-btn').forEach(function(b){ b.classList.remove('active'); });
   btn.classList.add('active');
   document.getElementById('tk_canale').value = btn.getAttribute('data-val');
+  tkAggiornaMailWrap();
 }
 
 function setTkCanaleVal(val) {
@@ -11586,6 +12293,7 @@ function setTkCanaleVal(val) {
     b.classList.toggle('active', b.getAttribute('data-val') === val);
   });
   document.getElementById('tk_canale').value = val || '';
+  tkAggiornaMailWrap();
 }
 
 function generaNrTicket() {
@@ -11740,6 +12448,7 @@ function renderTicketPanel() {
       +'<div class="ticket-card-prio '+tk.priorita+'">'+(tk.priorita==='urgente'?'🔴 URG':tk.priorita==='bassa'?'🟢 BASSA':'🟡 MEDIA')+'</div>'
       +'</div>'
       +'<div class="ticket-card-tipo">'+(catLabel?catLabel+' › ':'')+escHtml(tk.tipo||'—')+'</div>'
+      +(function(){ var dr = tkDettagliRighe(tk); return dr.length ? '<div style="font-size:10px;color:#C8C0A8;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="'+escHtml(dr.join(' | '))+'">📌 '+escHtml(dr.join(' · '))+'</div>' : ''; })()
       +(fatturaDaVerificare?'<div style="font-size:10px;color:#fff;background:#F39C12;display:inline-block;padding:1px 6px;border-radius:4px;font-weight:700;margin-bottom:3px">🔍 NON DIMENTICARE DI VERIFICARLA</div>':'')
       +(tk.servizio?'<div style="font-size:10px;color:#555;margin-top:1px">'+({luce:'⚡ Luce',gas:'🔥 Gas',dual:'⚡🔥 Dual',telefonia:'📱 Telefonia',assicurazione:'🛡 Assicurazione',finanziamento:'💳 Finanziamento',fotovoltaico:'☀️ Fotovoltaico',altro:'📦 Altro'}[tk.servizio]||'')+'</div>':'')
       +(tk.fornitore?'<div style="font-size:10px;color:#7a4f00;font-weight:600;margin-top:2px">🏢 '+escHtml(tk.fornitore)+(tk.tentativo?' · tentativo #'+escHtml(tk.tentativo):'')+'</div>':'')
@@ -11759,6 +12468,7 @@ function renderTicketPanel() {
 function openTicketModal(prefillCliente) {
   _tkLogTmp = [];
   _tkRfTmp = [];
+  _tkDet = {};
   document.getElementById('ticket_edit_id').value = '';
   document.getElementById('ticket_modal_title').textContent = '🎫 Nuovo Ticket';
   document.getElementById('tk_nr').value = generaNrTicket();
@@ -11781,6 +12491,7 @@ function openTicketModal(prefillCliente) {
   document.getElementById('tk_note').value = '';
   document.getElementById('tk_log_input').value = '';
   document.getElementById('tk_risolvi_btn').style.display = 'none';
+  document.getElementById('tk_mail_invio').value = '';
   setTkCanaleVal('');
   var dl = document.getElementById('tk_clienti_list');
   if (dl) dl.innerHTML = data.map(function(r){ return '<option value="'+escHtml(r.nome)+'">'; }).join('');
@@ -11795,6 +12506,7 @@ function editTicket(id) {
   if (!tk) return;
   _tkLogTmp = (tk.log||[]).slice();
   _tkRfTmp = (tk.risposte_fornitore||[]).slice();
+  _tkDet = JSON.parse(JSON.stringify(tk.dettagli || {}));
   document.getElementById('ticket_edit_id').value = id;
   document.getElementById('ticket_modal_title').textContent = '✏️ Modifica Ticket — '+(tk.nr||tk.cliente);
   document.getElementById('tk_nr').value = tk.nr || '';
@@ -11816,7 +12528,9 @@ function editTicket(id) {
   document.getElementById('tk_note').value = tk.note||'';
   document.getElementById('tk_log_input').value = '';
   document.getElementById('tk_risolvi_btn').style.display = 'inline-flex';
+  document.getElementById('tk_mail_invio').value = tk.mail_invio || '';
   setTkCanaleVal(tk.canale||'');
+  renderTkDettagli();
   var dl = document.getElementById('tk_clienti_list');
   if (dl) dl.innerHTML = data.map(function(r){ return '<option value="'+escHtml(r.nome)+'">'; }).join('');
   renderTkLogList();
@@ -11911,6 +12625,8 @@ function inviaNotificaTicket(tk, evento) {
     + 'Fornitore: ' + (tk.fornitore||'-') + '\n'
     + 'Scadenza: ' + (tk.scadenza||'-') + '\n'
     + (ultimaRisposta ? ('📨 Risposta fornitore (' + ultimaRisposta.data + '): ' + ultimaRisposta.testo + '\n') : '')
+    + (tk.mail_invio ? ('Mail di invio: ' + tk.mail_invio + '\n') : '')
+    + (tkDettagliRighe(tk).length ? (tkDettagliRighe(tk).map(function(r){ return '• ' + r; }).join('\n') + '\n') : '')
     + (tk.note ? ('Note: ' + tk.note + '\n') : '')
     + (evento === 'chiuso' ? ('Esito: ' + (tk.esito||'-') + '\n') : '')
     + 'Assegnato a: ' + (tk.operatore||'-');
@@ -11979,6 +12695,8 @@ function salvaTicket() {
     nr: document.getElementById('tk_nr').value.trim() || generaNrTicket(),
     data_richiesta: document.getElementById('tk_data_richiesta').value,
     canale: document.getElementById('tk_canale').value,
+    mail_invio: (document.getElementById('tk_mail_invio').value || '').trim(),
+    dettagli: tkRaccogliDettagli(),
     cliente: cliente,
     categoria: categoria,
     tipo: tipo,
@@ -12138,6 +12856,15 @@ function initSupabaseDocs(){
   }catch(e){ console.error('Errore init Supabase documenti:', e); }
 }
 
+// Apre la configurazione Supabase documenti precompilando i campi con i dati già salvati (se presenti)
+function apriConfigDocumenti(){
+  var cfg = caricaConfigDocumenti();
+  document.getElementById('docs_cfg_url').value = cfg ? (cfg.url || '') : '';
+  document.getElementById('docs_cfg_key').value = cfg ? (cfg.key || '') : '';
+  document.getElementById('docs_cfg_bucket').value = cfg ? (cfg.bucket || 'documenti') : 'documenti';
+  document.getElementById('docsCfgModal').classList.add('open');
+}
+
 function salvaConfigDocumenti(){
   var url = document.getElementById('docs_cfg_url').value.trim().replace(/\/$/,'');
   var key = document.getElementById('docs_cfg_key').value.trim();
@@ -12153,6 +12880,34 @@ function salvaConfigDocumenti(){
   showToast('✅ Archiviazione documenti collegata');
 }
 
+// Copia negli appunti i dati (Firebase fisso del CRM + Supabase inserito qui) da incollare nell'app "Documenti clienti"
+function copiaConfigDocumentiPerAppEsterna(){
+  var url = document.getElementById('docs_cfg_url').value.trim().replace(/\/$/,'');
+  var key = document.getElementById('docs_cfg_key').value.trim();
+  var bucket = document.getElementById('docs_cfg_bucket').value.trim() || 'documenti';
+  if(!url || !key){ alert('Inserisci prima URL e anon key di Supabase qui sopra, poi copia la configurazione.'); return; }
+  var cfg = {
+    apiKey: firebaseConfig.apiKey,
+    authDomain: firebaseConfig.authDomain,
+    projectId: firebaseConfig.projectId,
+    senderId: firebaseConfig.messagingSenderId,
+    appId: firebaseConfig.appId,
+    supabaseUrl: url,
+    supabaseKey: key,
+    supabaseBucket: bucket
+  };
+  var testo = JSON.stringify(cfg);
+  var fatto = function(){ showToast('✅ Configurazione copiata: incollala in "Documenti clienti" → ⚙ Configurazione'); };
+  var fallito = function(){
+    prompt('Copia manualmente questo testo e incollalo in "Documenti clienti" → ⚙ Configurazione → "Incolla configurazione dal gestionale":', testo);
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(testo).then(fatto).catch(fallito);
+  } else {
+    fallito();
+  }
+}
+
 function renderDocumentiPanel(r){
   var panel = document.getElementById('dp7');
   if(!panel) return;
@@ -12161,7 +12916,7 @@ function renderDocumentiPanel(r){
   if(!cfg || !cfg.url || !cfg.key){
     panel.innerHTML = '<div style="text-align:center;padding:2rem;color:#B0A080;font-size:12px">'
       + '⚠️ Archiviazione documenti non ancora configurata.<br>'
-      + '<button class="btn btn-primary" style="margin-top:10px" onclick="document.getElementById(\'docsCfgModal\').classList.add(\'open\')">⚙ Configura ora</button>'
+      + '<button class="btn btn-primary" style="margin-top:10px" onclick="apriConfigDocumenti()">⚙ Configura ora</button>'
       + '</div>';
     return;
   }
@@ -12195,7 +12950,8 @@ function renderDocumentiPanel(r){
     }).join('') : '<div style="text-align:center;padding:1.5rem;color:#B0A080;font-size:12px">Nessun documento archiviato per questo cliente</div>';
 
     panel.innerHTML =
-      '<div class="d-section-title">📎 Documenti archiviati</div>'
+      '<div class="d-section-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px">📎 Documenti archiviati'
+      + '<button class="btn btn-secondary" style="padding:3px 9px;font-size:11px;font-weight:400" onclick="apriConfigDocumenti()" title="Modifica configurazione Supabase / copia per Documenti clienti">⚙ Configurazione</button></div>'
       + '<div style="margin-bottom:14px">' + listHtml + '</div>'
       + '<div class="d-section-title">⬆ Carica nuovo documento</div>'
       + '<div style="border:1px dashed var(--border2);border-radius:8px;padding:12px;background:#FAF9F7">'
